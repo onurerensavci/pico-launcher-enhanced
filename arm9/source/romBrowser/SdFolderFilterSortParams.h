@@ -17,6 +17,9 @@ public:
     /// @brief Hidden drops completed games, Only keeps folders and completed games.
     ///        Requires gameDataService.
     CompletedFilter completedFilter = CompletedFilter::All;
+    /// @brief A publisher number of gScoreTable to keep only folders and that
+    ///        publisher's games, or -1 for all games.
+    int publisher = -1;
     /// @brief When true, folders with no visible content are dropped. Relies
     ///        on FileInfo::IsEmptyFolder() already being populated (see
     ///        SdFolderFactory::HasVisibleContent) - this flag itself does no SD

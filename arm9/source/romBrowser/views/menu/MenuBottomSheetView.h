@@ -40,6 +40,9 @@ public:
     {
         Menu,
         MenuShortState,
+        /// The publisher entry spans both columns, which leaves its state, a
+        /// publisher's name, most of the row.
+        MenuWideState,
         SavePicker
     };
 
@@ -108,7 +111,8 @@ private:
 /// it when the sheet closes; New save launches the highlighted game; Language moves
 /// it to its next language and the sheet stays. Delete is faded while a folder is
 /// highlighted. New save and Language are only there for a DS game, the filters
-/// moving up into their row otherwise. New save is faded when all its saves are
+/// moving up into their row otherwise. Under them Publisher spans both columns and
+/// names the publisher the browser is filtered to; it opens the publisher list. New save is faded when all its saves are
 /// taken, and Language without a game code or with a loader that can't set a
 /// language. A small button at the right of the title opens the about sheet.
 class MenuBottomSheetView : public BottomSheetView, public IMenuItemHost
@@ -143,6 +147,7 @@ private:
         ITEM_LANGUAGE,
         ITEM_FAVORITES_FILTER,
         ITEM_COMPLETED_FILTER,
+        ITEM_PUBLISHER_FILTER,
         ITEM_COUNT
     };
 

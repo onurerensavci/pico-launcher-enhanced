@@ -165,6 +165,8 @@ private:
     void HandleHideMenuTrigger();
     void HandleShowAboutTrigger();
     void HandleHideAboutTrigger();
+    void HandleShowPublishersTrigger();
+    void HandleHidePublishersTrigger();
     void HandleShowSavePickerTrigger();
     void HandleHideSavePickerTrigger();
     void CloseSheetIfLeavingMenu();

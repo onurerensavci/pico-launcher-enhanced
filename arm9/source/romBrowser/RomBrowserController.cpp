@@ -276,6 +276,12 @@ void RomBrowserController::SetFilters(bool favoritesOnly, CompletedFilter comple
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 
+void RomBrowserController::SetPublisherFilter(int publisher)
+{
+    _publisherFilter = publisher;
+    _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
+}
+
 void RomBrowserController::ShowGameInfo(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
@@ -479,6 +485,16 @@ void RomBrowserController::ShowAbout()
 void RomBrowserController::HideAbout()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::HideAbout);
+}
+
+void RomBrowserController::ShowPublishers()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowPublishers);
+}
+
+void RomBrowserController::HidePublishers()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HidePublishers);
 }
 
 void RomBrowserController::HideDisplaySettings()

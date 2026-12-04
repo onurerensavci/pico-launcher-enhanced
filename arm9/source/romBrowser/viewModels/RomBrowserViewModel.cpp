@@ -39,6 +39,7 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
     }
     filterSortParams.favoritesOnly = romBrowserController->IsFavoritesFilterEnabled();
     filterSortParams.completedFilter = romBrowserController->GetCompletedFilter();
+    filterSortParams.publisher = romBrowserController->GetPublisherFilter();
     filterSortParams.hideEmptyFolders = romBrowserController->GetRomBrowserDisplaySettings().hideEmptyFolders;
     filterSortParams.hideSavesFolders = romBrowserController->GetSaveLocation() == SaveLocation::SavesFolder;
     filterSortParams.gameDataService = romBrowserController->GetGameDataService();

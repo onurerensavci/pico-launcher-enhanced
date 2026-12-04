@@ -22,6 +22,7 @@
 #include "heartIcon.h"
 #include "checkIcon.h"
 #include "infoIcon.h"
+#include "publisherIcon.h"
 #include "MenuBottomSheetView.h"
 
 // Placed from the sheet's top edge, which rests at y 32 once the sheet is open.
@@ -33,14 +34,13 @@
 #define ABOUT_BUTTON_X      212
 #define ABOUT_BUTTON_Y      (TITLE_Y - 7)
 
-// Two cells per row over the 224 px the recents list uses. Rows sit 26 apart
-// so the 24 px items keep a hairline between them; the fourth ends at 142,
-// screen y 174, with the sheet's rounded edge below it. A fifth would end past
-// the screen, so every row holds two entries.
+// Two cells per row over the 224 px the recents list uses. Rows sit 24 apart,
+// edge to edge: only the focused one draws a bar, so nothing runs together.
+// The fifth, Publisher, ends at 158, screen y 190, just inside the screen.
 #define ITEMS_X             16
 #define CELL_WIDTH          112
-#define ROWS_Y              40
-#define ROW_SPACING         26
+#define ROWS_Y              38
+#define ROW_SPACING         24
 
 // Inside an item. "Japanese", the longest state, takes all 34 px and leaves the
 // name 48, of which "Language" takes 47.
@@ -54,6 +54,9 @@
 // "Hidden", the completed filter's longest state, takes 27 px and leaves the
 // name 54, of which "Completed" takes 52.
 #define SHORT_STATE_WIDTH   28
+// Publisher spans both cells: "Publisher" takes 47 of its 54 px, the name the rest.
+#define WIDE_STATE_WIDTH    140
+#define WIDE_STATE_LENGTH   32
 
 // In the save picker's entries, which have no icon: "16/11" takes 19 of the 24 px,
 // leaving the name 76, about 14 characters.
@@ -83,7 +86,8 @@ static constexpr MenuEntry kEntries[] =
     { "New save", 2, 0 },
     { "Language", 2, 1 },
     { "Only favorites", 3, 0 },
-    { "Completed", 3, 1 }
+    { "Completed", 3, 1 },
+    { "Publisher", 4, 0 }
 };
 
 static const char* GetCompletedFilterName(CompletedFilter completedFilter)
@@ -107,7 +111,8 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     : _sheet(sheet), _index(index), _width(width)
     , _nameX(layout == Layout::SavePicker ? SAVE_PICKER_NAME_DX : NAME_DX)
     , _stateWidth(layout == Layout::SavePicker ? DATE_WIDTH
-        : layout == Layout::MenuShortState ? SHORT_STATE_WIDTH : STATE_WIDTH)
+        : layout == Layout::MenuShortState ? SHORT_STATE_WIDTH
+        : layout == Layout::MenuWideState ? WIDE_STATE_WIDTH : STATE_WIDTH)
     , _activeColor(activeColor), _materialColorScheme(materialColorScheme)
 {
     int nameWidth = width - _nameX - 4 - (stateText ? _stateWidth : 0);
@@ -118,8 +123,10 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     AddChildTail(_nameLabel.GetPointer());
     if (stateText)
     {
-        // "Japanese" is the longest
-        _stateLabel = Label2DView::CreateShared(_stateWidth, 16, 8, fontRepository->GetFont(FontType::Medium7_5));
+        // "Japanese" is the longest, but for a publisher's name
+        _stateLabel = Label2DView::CreateShared(_stateWidth, 16,
+            layout == Layout::MenuWideState ? WIDE_STATE_LENGTH : 8, fontRepository->GetFont(FontType::Medium7_5));
+        _stateLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
         _stateLabel->SetHorizontalAlignment(Alignment::End);
         _stateLabel->SetText(stateText);
         AddChildTail(_stateLabel.GetPointer());
@@ -256,20 +263,27 @@ MenuBottomSheetView::MenuBottomSheetView(SharedPtr<MenuViewModel> viewModel,
     u32 newSaveSlot = _viewModel->GetNewSaveSlot();
     char newSaveText[8];
     mini_snprintf(newSaveText, sizeof(newSaveText), "Save %u", newSaveSlot);
+    const char* publisherName = _viewModel->GetPublisherFilterName();
     for (int i = 0; i < ITEM_COUNT; i++)
     {
         const char* stateText = i == ITEM_NEW_SAVE && newSaveSlot != 0 ? newSaveText
             : i == ITEM_LANGUAGE ? GetGameLanguageName(_viewModel->GetGameLanguage())
-            : i == ITEM_COMPLETED_FILTER ? GetCompletedFilterName(_viewModel->GetCompletedFilter()) : nullptr;
-        _items[i] = MenuItemView::CreateShared(this, i, CELL_WIDTH,
-            kEntries[i].name, stateText, i == ITEM_COMPLETED_FILTER ? kCompletedGreen : kFavoriteRed,
-            materialColorScheme, fontRepository,
-            i == ITEM_COMPLETED_FILTER ? MenuItemView::Layout::MenuShortState : MenuItemView::Layout::Menu);
+            : i == ITEM_COMPLETED_FILTER ? GetCompletedFilterName(_viewModel->GetCompletedFilter())
+            : i == ITEM_PUBLISHER_FILTER ? (publisherName ? publisherName : "All") : nullptr;
+        auto layout = i == ITEM_COMPLETED_FILTER ? MenuItemView::Layout::MenuShortState
+            : i == ITEM_PUBLISHER_FILTER ? MenuItemView::Layout::MenuWideState : MenuItemView::Layout::Menu;
+        auto activeColor = i == ITEM_COMPLETED_FILTER ? kCompletedGreen
+            : i == ITEM_PUBLISHER_FILTER ? materialColorScheme->primary : kFavoriteRed;
+        _items[i] = MenuItemView::CreateShared(this, i,
+            i == ITEM_PUBLISHER_FILTER ? 2 * CELL_WIDTH : CELL_WIDTH,
+            kEntries[i].name, stateText, activeColor, materialColorScheme, fontRepository, layout);
         if (IsShown(i))
             AddChildTail(_items[i].GetPointer());
     }
     _items[ITEM_NEW_SAVE]->SetEnabled(newSaveSlot != 0);
     _items[ITEM_LANGUAGE]->SetEnabled(_viewModel->CanPickGameLanguage());
+    _items[ITEM_PUBLISHER_FILTER]->SetEnabled(_viewModel->HasPublishers());
+    _items[ITEM_PUBLISHER_FILTER]->SetActive(publisherName != nullptr);
 }
 
 void MenuBottomSheetView::InitVram(const VramContext& vramContext)
@@ -281,10 +295,10 @@ void MenuBottomSheetView::InitVram(const VramContext& vramContext)
         return;
     static const unsigned int* const kTiles[ITEM_COUNT] =
         { recentIconTiles, smallHeartIconFilledTiles, statsIconTiles, trashIconTiles, plusIconTiles,
-          languageIconTiles, heartIconTiles, checkIconTiles };
+          languageIconTiles, heartIconTiles, checkIconTiles, publisherIconTiles };
     static const u32 kTilesLength[ITEM_COUNT] =
         { recentIconTilesLen, smallHeartIconFilledTilesLen, statsIconTilesLen, trashIconTilesLen, plusIconTilesLen,
-          languageIconTilesLen, heartIconTilesLen, checkIconTilesLen };
+          languageIconTilesLen, heartIconTilesLen, checkIconTilesLen, publisherIconTilesLen };
     _aboutButton->SetIconVramOffset(LoadSprite(*objVramManager, infoIconTiles, infoIconTilesLen));
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
@@ -395,6 +409,9 @@ SharedPtr<View> MenuBottomSheetView::MoveFocus(const SharedPtr<View>& currentFoc
             break;
         case FocusMoveDirection::Down:
             target = FindEntry(row + 1, column);
+            // Publisher spans both columns but sits in the first
+            if (target < 0)
+                target = FindEntry(row + 1, 0);
             break;
     }
     return target >= 0 && target != idx ? _items[target] : nullptr;
@@ -443,6 +460,10 @@ void MenuBottomSheetView::Activate(int index)
         case ITEM_COMPLETED_FILTER:
             _viewModel->PickNextCompletedFilter();
             _items[ITEM_COMPLETED_FILTER]->SetStateText(GetCompletedFilterName(_viewModel->GetCompletedFilter()));
+            break;
+        case ITEM_PUBLISHER_FILTER:
+            // faded and inert without publishers: the view model checks
+            _viewModel->ShowPublishers();
             break;
     }
 }

@@ -27,6 +27,7 @@
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/recents/RecentsBottomSheetView.h"
+#include "romBrowser/views/publishers/PublishersBottomSheetView.h"
 #include "romBrowser/views/statistics/StatisticsBottomSheetView.h"
 #include "romBrowser/viewModels/DeleteConfirmViewModel.h"
 #include "romBrowser/views/deleteconfirm/DeleteConfirmBottomSheetView.h"
@@ -463,6 +464,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideAboutTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowPublishers:
+        {
+            HandleShowPublishersTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HidePublishers:
+        {
+            HandleHidePublishersTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowSavePicker:
         {
             HandleShowSavePickerTrigger();
@@ -485,9 +496,11 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         }
         case RomBrowserStateTrigger::ChangeDisplayMode:
         {
-            // a filter changed in the menu: the browser rebuilds and the
-            // menu's sheet goes, in that order (see Update)
+            // a filter changed in the menu or a publisher was picked: the
+            // browser rebuilds and the sheet goes, in that order (see Update)
             CloseSheetIfLeavingMenu();
+            if (_romBrowserController.GetStateMachine().GetPreviousState() == RomBrowserState::Publishers)
+                _dialogPresenter.CloseDialog();
             _changeDisplayMode = true;
             break;
         }
@@ -602,6 +615,22 @@ void App::HandleShowMenuTrigger()
         std::move(menuViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     menuDialog->SetGraphics(_iconButtonViewVram);
     _dialogPresenter.ShowDialog(std::move(menuDialog));
+}
+
+void App::HandleShowPublishersTrigger()
+{
+    CloseSheetIfLeavingMenu();
+    auto publishersViewModel = SharedPtr<PublishersViewModel>::MakeShared(&_romBrowserController);
+    auto publishersDialog = PublishersBottomSheetView::CreateShared(
+        std::move(publishersViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
+    _dialogPresenter.ShowDialog(std::move(publishersDialog));
+}
+
+void App::HandleHidePublishersTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowAboutTrigger()

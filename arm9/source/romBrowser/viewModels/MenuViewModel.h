@@ -1,4 +1,5 @@
 #pragma once
+#include "services/scores/ScoreTable.h"
 #include "../IRomBrowserController.h"
 
 /// @brief View model for the menu the app bar's "more" button opens. The panels
@@ -64,6 +65,24 @@ public:
     CompletedFilter GetCompletedFilter() const { return _completedFilter; }
 
     void ShowAbout() { _romBrowserController->ShowAbout(); }
+
+    /// @brief Whether /_pico/scores.txt names any publishers: the Publisher entry is
+    ///        faded and inert without.
+    bool HasPublishers() const { return gScoreTable.GetPublisherCount() > 0; }
+    /// @brief The publisher the browser is filtered to, or nullptr for all.
+    const char* GetPublisherFilterName() const
+    {
+        int publisher = _romBrowserController->GetPublisherFilter();
+        return publisher >= 0 && publisher < (int)gScoreTable.GetPublisherCount()
+            ? gScoreTable.GetPublisherName(publisher) : nullptr;
+    }
+    /// @brief Opens the publisher list in place of the menu, which, like the other
+    ///        panels, drops a filter changed here but not yet applied.
+    void ShowPublishers()
+    {
+        if (HasPublishers())
+            _romBrowserController->ShowPublishers();
+    }
 
     /// @brief Applies the filters when they changed, which rebuilds the browser's list and
     ///        closes the menu too. Applying them while it is open could move the highlight

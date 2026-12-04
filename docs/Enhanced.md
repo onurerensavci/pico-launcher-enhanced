@@ -152,6 +152,20 @@ Games are matched by file name, like the favorites in `gamedata.json`: a renamed
 
 The third button of **Sorting** in display settings (a star and an arrow) lists games by score, highest first; games without a score follow in name order, and folders stay at the top as with the other sorts. In `settings.json` this is `"romBrowserSortMode": "ScoreDescending"`.
 
+## Publisher filter
+A third, optional column of `/_pico/scores.txt` names each game's publisher. A game that has a publisher but no score gets `-` in place of the score:
+
+```
+# score<TAB>file name<TAB>publisher
+92	Chrono Trigger.nds	Square Enix
+87	Pokemon HeartGold.nds	Nintendo
+-	Lux-Pain.nds	Ignition Entertainment
+```
+
+**Publisher**, the last entry of the menu, names the publisher the browser is filtered to, or `All`. It opens a list of the file's publishers, the ones with the most games first, each with its number of games, under **All publishers**. Picking one keeps only its games in the browser, and folders, as the other filters do; the list then opens on that publisher, with a check in front of it. Picking **All publishers** shows every game again. Without a publisher column the entry is faded. Like the favorites and completed filters, the choice lasts until the launcher restarts, so it is gone after a game is launched.
+
+Publisher names are matched without regard to case, so `SEGA` and `Sega` are one publisher. The list holds up to 250 publishers of up to 31 characters each.
+
 ## Hide empty folders
 The display settings sheet has a folder toggle that hides folders containing no visible games, homebrew or media of their own (banner, BGM and other system files don't count as content). It's off by default; toggling it refreshes the folder you're currently viewing immediately. While it is on, its circle takes the same color as the chosen options below it.
 

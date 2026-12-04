@@ -41,6 +41,8 @@ public:
     void SetFilters(bool favoritesOnly, CompletedFilter completedFilter) override;
     bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
     CompletedFilter GetCompletedFilter() const override { return _completedFilter; }
+    void SetPublisherFilter(int publisher) override;
+    int GetPublisherFilter() const override { return _publisherFilter; }
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
@@ -55,6 +57,8 @@ public:
     void HideMenu() override;
     void ShowAbout() override;
     void HideAbout() override;
+    void ShowPublishers() override;
+    void HidePublishers() override;
     bool CanDeleteSelected() const override;
     void RequestDeleteSelected() override;
     void CancelDelete() override;
@@ -141,6 +145,7 @@ private:
     TaskQueueBase* _bgTaskQueue;
     bool _favoritesFilter = false;
     CompletedFilter _completedFilter = CompletedFilter::All;
+    int _publisherFilter = -1;
     bool _bigStepJumpPending = false;
     TCHAR _triggerGameCode[8];
 

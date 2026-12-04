@@ -50,6 +50,11 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
             if (completed != (filterSortParams.completedFilter == CompletedFilter::Only))
                 continue;
         }
+        if (filterSortParams.publisher >= 0 && classification != FileTypeClassification::Folder &&
+            gScoreTable.FindPublisher(file->GetFileName()) != filterSortParams.publisher)
+        {
+            continue;
+        }
         if (filterSortParams.hideEmptyFolders &&
             classification == FileTypeClassification::Folder && file->IsEmptyFolder())
         {

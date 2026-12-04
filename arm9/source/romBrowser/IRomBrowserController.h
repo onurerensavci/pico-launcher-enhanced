@@ -55,6 +55,10 @@ public:
     virtual void SetFilters(bool favoritesOnly, CompletedFilter completedFilter) = 0;
     virtual bool IsFavoritesFilterEnabled() const = 0;
     virtual CompletedFilter GetCompletedFilter() const = 0;
+    /// @brief Keeps only the games of a publisher of gScoreTable, -1 for all, and
+    ///        rebuilds the browser's list, which from the publisher list closes it too.
+    virtual void SetPublisherFilter(int publisher) = 0;
+    virtual int GetPublisherFilter() const = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
@@ -71,6 +75,9 @@ public:
     /// @brief The about sheet, reached from the menu.
     virtual void ShowAbout() = 0;
     virtual void HideAbout() = 0;
+    /// @brief The publisher list, reached from the menu.
+    virtual void ShowPublishers() = 0;
+    virtual void HidePublishers() = 0;
     /// @brief Whether the highlighted entry can be deleted at all. Folders and
     ///        support files cannot, so the app bar dims its delete button rather
     ///        than offering one that does nothing.

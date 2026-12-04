@@ -138,7 +138,7 @@ The display settings sheet (gear button in the app bar) has a **Light** row with
 Until you pick a level the launcher leaves the firmware's brightness untouched. On an original DS, a DSi, or a 3DS running the launcher from a DSpico, the row is not shown: the original DS has no brightness levels, and the DSi and 3DS set brightness from their own system menu.
 
 ## Review scores
-A game can show a review score, such as its Metacritic score, on the top screen: the number leads the row of markers above the game's icon, green from 75, yellow from 50 and red below. The scores come from `/_pico/scores.txt`, read once when the launcher starts; without that file nothing changes.
+A game can show a review score, such as its Metacritic score, on the top screen: the number follows the last line of the game's banner, usually the publisher, in parentheses, such as "Square Enix (92)", green from 75, yellow from 50 and red below. The scores come from `/_pico/scores.txt`, read once when the launcher starts; without that file nothing changes.
 
 Each line of the file is the score, a tab and the game's file name, the same name the browser shows; lines starting with `#` are comments:
 

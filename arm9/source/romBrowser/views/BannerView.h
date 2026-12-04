@@ -1,5 +1,6 @@
 #pragma once
 #include "gui/views/ViewContainer.h"
+#include "gui/views/Label2DView.h"
 #include "../FileType/FileIcon.h"
 
 class TaskQueueBase;
@@ -32,6 +33,14 @@ public:
         }
     }
 
+    /// @brief Shows a review score, "(92)" in its colour, after the banner's last line,
+    ///        which on a DS banner is the publisher. A negative score hides it.
+    void SetScore(int score);
+
+    /// @brief Whether this banner shows the score itself, so the top screen leaves it
+    ///        out of the marker row.
+    bool ShowsScore() const { return _scoreLabel.GetPointer() != nullptr; }
+
     void UploadIconGraphics() const
     {
         if (_icon)
@@ -45,6 +54,14 @@ protected:
     vu16* _iconVram = nullptr;
     u32 _iconVramOffset = 0;
     u32 _lines = 3;
+    SharedPtr<Label2DView> _scoreLabel;
+    int _score = -1;
+
+    /// @brief Banners that show the score call this from their constructor.
+    void CreateScoreLabel(const nft2_header_t* font);
+    /// @brief Puts the score after the last line that has text, a few pixels past its end,
+    ///        on that line's background. Call from Update, after placing the lines.
+    void PlaceScore(Label2DView* const lines[3], const Rgb<8, 8, 8>& background);
 
     virtual void SetFirstLineAsync(TaskQueueBase* taskQueue, const char* firstLine, bool ellipsis) = 0;
     virtual void SetFirstLineAsync(TaskQueueBase* taskQueue, const char16_t* firstLine, bool ellipsis) = 0;

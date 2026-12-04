@@ -24,6 +24,7 @@ MaterialFileInfoCardView::MaterialFileInfoCardView(const MaterialColorScheme* ma
     AddChildTail(_thirdLine.GetPointer());
     _filenameLabelView->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddChildTail(_filenameLabelView.GetPointer());
+    CreateScoreLabel(fontRepository->GetFont(FontType::Regular10));
 }
 
 void MaterialFileInfoCardView::InitVram(const VramContext& vramContext)
@@ -45,6 +46,8 @@ void MaterialFileInfoCardView::Update()
     _secondLine->SetPosition(_position.x + 70, _position.y + 145 - 8);
     _thirdLine->SetPosition(_position.x + 70, _position.y + 159 - 8);
     _filenameLabelView->SetPosition(_position.x + 18, _position.y + 168);
+    Label2DView* const lines[3] = { _firstLine.GetPointer(), _secondLine.GetPointer(), _thirdLine.GetPointer() };
+    PlaceScore(lines, _materialColorScheme->secondaryContainer);
     if (_icon)
     {
         _icon->SetPosition(_position.x + 24, _position.y + 136 - 8);

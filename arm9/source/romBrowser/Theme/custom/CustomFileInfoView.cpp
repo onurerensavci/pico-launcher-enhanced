@@ -21,6 +21,7 @@ CustomFileInfoView::CustomFileInfoView(const CustomThemeInfo* customThemeInfo, c
     AddChildTail(_thirdLine.GetPointer());
     _filenameLabelView->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddChildTail(_filenameLabelView.GetPointer());
+    CreateScoreLabel(fontRepository->GetFont(FontType::Regular10));
 }
 
 void CustomFileInfoView::Update()
@@ -30,6 +31,12 @@ void CustomFileInfoView::Update()
     _secondLine->SetPosition(_customThemeInfo->topBannerTextLine1Info.GetPosition());
     _thirdLine->SetPosition(_customThemeInfo->topBannerTextLine2Info.GetPosition());
     _filenameLabelView->SetPosition(_customThemeInfo->topFileNameTextInfo.GetPosition());
+    Label2DView* const lines[3] = { _firstLine.GetPointer(), _secondLine.GetPointer(), _thirdLine.GetPointer() };
+    // the publisher is the last line with text, so its background is that line's
+    const auto& lastLineInfo = _thirdLine->GetStringWidth() > 0 ? _customThemeInfo->topBannerTextLine2Info
+        : _secondLine->GetStringWidth() > 0 ? _customThemeInfo->topBannerTextLine1Info
+        : _customThemeInfo->topBannerTextLine0Info;
+    PlaceScore(lines, lastLineInfo.GetBlendColor());
     if (_icon)
     {
         _icon->SetPosition(_customThemeInfo->topIconInfo.GetPosition());

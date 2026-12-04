@@ -24,6 +24,7 @@
 #include "stripChipBg.h"
 #include "scoreDigits.h"
 #include "services/scores/ScoreTable.h"
+#include "ScoreColor.h"
 #include "RomBrowserTopScreenView.h"
 
 // Markers are 16 px sprites with 12 px of shape inside, laid 15 apart so that
@@ -35,15 +36,6 @@
 // Space between the score and the first marker.
 #define SCORE_GAP 4
 
-// Metacritic's own bands: green from 75, yellow from 50, red below.
-static Rgb<8, 8, 8> ScoreColor(int score)
-{
-    if (score >= 75)
-        return Rgb<8, 8, 8>(102, 204, 51);
-    if (score >= 50)
-        return Rgb<8, 8, 8>(255, 204, 51);
-    return Rgb<8, 8, 8>(240, 60, 60);
-}
 
 RomBrowserTopScreenView::RomBrowserTopScreenView(
     SharedPtr<RomBrowserViewModel> viewModel,
@@ -191,6 +183,7 @@ void RomBrowserTopScreenView::Update()
                     strcmp(entry->fileName.GetString(), _mostPlayedFileName.GetString()) == 0;
             }
         }
+        _fileInfoView->SetScore(_selectedScore);
         _lastGameDataItem = selectedItem;
         _lastGameDataVersion = gameDataVersion;
     }
@@ -262,8 +255,9 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
             markerCount++;
     int clusterWidth = markerCount > 0 ? 16 + (markerCount - 1) * MARKER_STRIDE : 0;
 
-    // The score leads the row, before the star, as a number in Metacritic's colours.
-    bool showScore = _selectedScore >= 0 && !_launchInfoHidden;
+    // The score leads the row, before the star, as a number in Metacritic's colours,
+    // unless the banner shows it after the publisher's name.
+    bool showScore = _selectedScore >= 0 && !_launchInfoHidden && !_fileInfoView->ShowsScore();
     char scoreDigits[4] = {};
     int scoreDigitCount = 0;
     int scoreWidth = 0;

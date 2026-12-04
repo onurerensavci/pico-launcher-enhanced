@@ -125,19 +125,21 @@ void RomBrowserAppBarView::Draw(GraphicsContext& graphicsContext)
         : Rgb<8, 8, 8>(240, 60, 60);
     const Rgb<8, 8, 8> edge(color.r * 2 / 5, color.g * 2 / 5, color.b * 2 / 5);
 
-    // The sprite is 16x16 with a 14 px dot in its middle. Beside the menu button
-    // in a bar along the top, above it in a bar down the side.
+    // The sprite is 16x16 with a 14 px dot at x/y 1..14. Beside the menu button
+    // in a bar along the top, above it in a bar down the side, with the same 6 px
+    // gap the buttons' 26 px circles (at 3..28 of their 32 px slots) leave between
+    // each other, and centred on the circle the other way.
     auto menu = _appBarView->GetButtonBounds(APP_BAR_BUTTON_MENU);
     int x, y;
     if (_appBarView->GetOrientation() == AppBarView::Orientation::Horizontal)
     {
-        x = menu.GetX() - 15;
-        y = menu.GetY() + menu.GetHeight() / 2 - 8;
+        x = menu.GetX() - 18;
+        y = menu.GetY() + 8;
     }
     else
     {
-        x = menu.GetX() + menu.GetWidth() / 2 - 8;
-        y = menu.GetY() - 15;
+        x = menu.GetX() + 8;
+        y = menu.GetY() - 18;
     }
     if (!graphicsContext.IsVisible(Rectangle(x, y, 16, 16)))
         return;

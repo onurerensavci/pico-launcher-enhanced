@@ -1,0 +1,132 @@
+{
+    "type": "custom",
+    "name": "Synth Grid",
+    "description": "A banded sunset over a neon grid.",
+    "author": "onurerensavci",
+    "primaryColor": {
+        "r": 255,
+        "g": 120,
+        "b": 220
+    },
+    "darkTheme": true,
+    "topIcon": {
+        "position": {
+            "x": 24,
+            "y": 132
+        },
+        "blendColor": {
+            "r": 200,
+            "g": 200,
+            "b": 200
+        }
+    },
+    "topBannerTextLine0": {
+        "position": {
+            "x": 70,
+            "y": 126
+        },
+        "width": 168,
+        "textColor": {
+            "r": 255,
+            "g": 240,
+            "b": 250
+        },
+        "blendColor": {
+            "r": 24,
+            "g": 8,
+            "b": 44
+        }
+    },
+    "topBannerTextLine1": {
+        "position": {
+            "x": 70,
+            "y": 141
+        },
+        "width": 168,
+        "textColor": {
+            "r": 255,
+            "g": 240,
+            "b": 250
+        },
+        "blendColor": {
+            "r": 24,
+            "g": 8,
+            "b": 44
+        }
+    },
+    "topBannerTextLine2": {
+        "position": {
+            "x": 70,
+            "y": 155
+        },
+        "width": 168,
+        "textColor": {
+            "r": 255,
+            "g": 240,
+            "b": 250
+        },
+        "blendColor": {
+            "r": 24,
+            "g": 8,
+            "b": 44
+        }
+    },
+    "topFileNameText": {
+        "position": {
+            "x": 18,
+            "y": 170
+        },
+        "width": 220,
+        "textColor": {
+            "r": 255,
+            "g": 240,
+            "b": 250
+        },
+        "blendColor": {
+            "r": 24,
+            "g": 8,
+            "b": 44
+        }
+    },
+    "topCover": {
+        "position": {
+            "x": 75,
+            "y": 12
+        }
+    },
+    "gridIcon": {
+        "blendColor": {
+            "r": 200,
+            "g": 200,
+            "b": 200
+        }
+    },
+    "bannerListIcon": {
+        "blendColor": {
+            "r": 200,
+            "g": 200,
+            "b": 200
+        }
+    },
+    "bannerListTextLine0": {
+        "textColor": {
+            "r": 30,
+            "g": 30,
+            "b": 30
+        }
+    },
+    "bannerListTextLine1": {
+        "textColor": {
+            "r": 30,
+            "g": 30,
+            "b": 30
+        }
+    },
+    "bannerListTextLine2": {
+        "textColor": {
+            "r": 30,
+            "g": 30,
+            "b": 30
+        }
+    }
+}

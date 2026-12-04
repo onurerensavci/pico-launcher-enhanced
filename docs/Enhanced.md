@@ -206,3 +206,26 @@ Favorites, completed marks, launch counts, play time, the recents list and each 
 Earlier versions identified a game by its internal game code instead, which made a ROM hack and its base game share one entry, and could leave the browser filter and the top screen disagreeing about the same game.
 
 The file format is documented in [GameData.md](GameData.md) for anyone writing external tools.
+
+## Options (PicoTools edition)
+
+The sliders button in the display settings (the gear) opens **Screen & options**. A or a tap moves a row to its next value; it applies at once and is saved when the sheet closes.
+
+| Option | Values | `settings.json` |
+| --- | --- | --- |
+| Brightness | 1 to 4 (DS Lite) | `backlightLevel` |
+| Dim when idle | Off, 15 s, 30 s, 1 min, 2 min (DS Lite) | `autoDim` 0-4 |
+| Top screen colour | Off, Cooler 1-3, applied on the next start | `topScreenColorFix` 0-3 |
+| Clock | Off, 24 hour, 12 hour | `clock` 0-2 |
+| Cover as background | Off, On (custom themes) | `coverBackground` |
+| Game language | the highlighted game's languages | per game |
+
+The clock sits before the battery light in the app bar. With the cover background on, a custom theme's top screen shows the selected game's cover enlarged and toned towards the theme's brightness, painted once the selection settles; a game without a cover brings the theme's picture back.
+
+## Launcher path on older kernels
+
+The original R4, the DSTT and their clones start the launcher without its path, which left Pico Loader with nothing to return to and the in-game exit out of every game. The launcher now falls back to `fat:/_picoboot.nds`, and writes one line a boot to `/_pico/launcher.log` with the state of the path and the DLDI driver's name.
+
+## Themes (PicoTools edition)
+
+Skull Night, Synth Grid and Mint Paper are drawn by `tools/themes/make_themes.py`.

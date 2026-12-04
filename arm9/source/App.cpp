@@ -28,6 +28,7 @@
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/recents/RecentsBottomSheetView.h"
 #include "romBrowser/views/publishers/PublishersBottomSheetView.h"
+#include "gui/color/TopScreenColorFix.h"
 #include "romBrowser/views/statistics/StatisticsBottomSheetView.h"
 #include "romBrowser/viewModels/DeleteConfirmViewModel.h"
 #include "romBrowser/views/deleteconfirm/DeleteConfirmBottomSheetView.h"
@@ -223,6 +224,9 @@ void App::Run()
 
     _dialogPresenter.InitVram();
 
+    // before the theme loads its top background, which goes through the fix too
+    gTopScreenColorFix.SetLevel(_appSettingsService.GetAppSettings().topScreenColorFix);
+    _subObjPltt.SetTopScreen(gTopScreenColorFix.IsOn());
     LoadTheme();
 
     // Before the io thread starts and anything sorts or draws: both read it.

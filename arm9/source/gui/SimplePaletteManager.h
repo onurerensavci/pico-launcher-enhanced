@@ -35,8 +35,12 @@ public:
 
     void Apply(vu16* dst);
 
+    /// @brief Rows applied from now on go through the top screen's colour fix.
+    void SetTopScreen(bool topScreen) { _topScreen = topScreen; }
+
 private:
     u16 _palette[16][16] alignas(32);
     u8 _curRow = 0;
     u8 _idxOffset = 0;
+    bool _topScreen = false;
 };

@@ -3,6 +3,7 @@
 #include <nds/arm9/background.h>
 #include "../ITheme.h"
 #include "ThemeTimeOfDay.h"
+#include "gui/color/TopScreenColorFix.h"
 #include "CustomSubBackground.h"
 
 void CustomSubBackground::VBlank()
@@ -28,6 +29,7 @@ void CustomSubBackground::LoadResources(const ITheme& theme, const VramContext& 
     {
         u32 bytesRead = 0;
         file->Read(tmpBuf.get(), 256 * 192 * 2, bytesRead);
+        gTopScreenColorFix.ApplyTo((u16*)tmpBuf.get(), 256 * 192);
         memcpy((u8*)BG_GFX_SUB + 0x8000, tmpBuf.get(), 256 * 192 * 2);
         file->Close();
     }

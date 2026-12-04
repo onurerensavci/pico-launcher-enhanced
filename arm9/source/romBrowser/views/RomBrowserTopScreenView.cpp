@@ -25,6 +25,7 @@
 #include "scoreDigits.h"
 #include "services/scores/ScoreTable.h"
 #include "ScoreColor.h"
+#include "gui/color/TopScreenColorFix.h"
 #include "RomBrowserTopScreenView.h"
 
 // Markers are 16 px sprites with 12 px of shape inside, laid 15 apart so that
@@ -407,6 +408,7 @@ void RomBrowserTopScreenView::VBlank()
             _selectedFileCover->Upload2DCoverBitmap((u8*)GFX_BG_SUB + 0x4000);
             mem_setVramHMapping(MEM_VRAM_H_LCDC);
             _selectedFileCover->Upload2DCoverPalette((void*)0x0689E000);
+            gTopScreenColorFix.ApplyTo((vu16*)0x0689E000, 256);
             GFX_PLTT_BG_SUB[0] = *(vu16*)0x0689E000;
             mem_setVramHMapping(MEM_VRAM_H_SUB_BG_EXT_PLTT_SLOT_0123);
         }

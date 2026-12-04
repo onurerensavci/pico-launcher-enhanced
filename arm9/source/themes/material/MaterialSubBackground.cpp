@@ -4,6 +4,7 @@
 #include <libtwl/mem/memVram.h>
 #include "core/math/RgbMixer.h"
 #include "mainBg.h"
+#include "gui/color/TopScreenColorFix.h"
 #include "MaterialSubBackground.h"
 
 void MaterialSubBackground::LoadResources(const ITheme& theme, const VramContext& vramContext)
@@ -11,6 +12,7 @@ void MaterialSubBackground::LoadResources(const ITheme& theme, const VramContext
     mem_setVramHMapping(MEM_VRAM_H_LCDC);
     RgbMixer::MakeGradientPalette((u16*)0x06898020,
         _materialColorScheme->inverseOnSurface, _materialColorScheme->secondaryContainer);
+    gTopScreenColorFix.ApplyTo((vu16*)0x06898020, 16);
     mem_setVramHMapping(MEM_VRAM_H_SUB_BG_EXT_PLTT_SLOT_0123);
     dma_ntrCopy32(3, mainBgTiles, (vu8*)BG_GFX_SUB + 0x8000, mainBgTilesLen);
     dma_ntrCopy32(3, mainBgMap, (vu8*)BG_GFX_SUB + 0x8800, mainBgMapLen);

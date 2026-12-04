@@ -20,6 +20,7 @@
 #define KEY_SAVE_LOCATION            "saveLocation"
 #define KEY_LAUNCH_TRACKING          "launchTracking"
 #define KEY_EXIT_COMBO               "exitCombo"
+#define KEY_TOP_SCREEN_COLOR_FIX     "topScreenColorFix"
 #define KEY_FILE_ASSOCIATIONS        "fileAssociations"
 #define KEY_FILE_ASSOCIATIONS_APPLICATION_PATH  "appPath"
 
@@ -240,6 +241,8 @@ static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& leng
     // written back as it was read, a typo included, and left out when there was none
     if (appSettings->exitCombo.GetString()[0] != 0)
         json[KEY_EXIT_COMBO] = appSettings->exitCombo.GetString();
+    if (appSettings->topScreenColorFix != 0)
+        json[KEY_TOP_SCREEN_COLOR_FIX] = appSettings->topScreenColorFix;
     serializeFileAssociations(json, appSettings);
 
     u32 outputSize = measureJsonPretty(json);
@@ -313,6 +316,8 @@ static void readJson(AppSettings* appSettings, const JsonDocument& json)
     else
         formatExitCombo(appSettings->exitComboKeys, appSettings->exitCombo);
 
+    int colorFix = json[KEY_TOP_SCREEN_COLOR_FIX] | 0;
+    appSettings->topScreenColorFix = colorFix >= 0 && colorFix <= 3 ? colorFix : 0;
     tryParseFileAssociations(json[KEY_FILE_ASSOCIATIONS], appSettings);
 }
 

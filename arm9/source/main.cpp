@@ -180,7 +180,8 @@ int main(int argc, char* argv[])
     rtc_init();
     backlight_init();
 
-    if (argc >= 1)
+    bool hasLauncherPath = argc >= 1 && argv[0] != nullptr && argv[0][0] != 0;
+    if (hasLauncherPath)
     {
         pload_setLauncherPath(argv[0]);
     }
@@ -195,6 +196,36 @@ int main(int argc, char* argv[])
         mountDldi();
         pload_setBootDrive(PLOAD_BOOT_DRIVE_DLDI);
         dldiInitSuccessful = true;
+
+        // The older flashcard kernels (the original R4, the DSTT and their clones)
+        // start the launcher without telling it where it is. Pico Loader then has
+        // nothing to come back to, and leaves the in-game exit out of every game.
+        // Those kernels all boot the launcher from the same place, so look there.
+        if (!hasLauncherPath)
+        {
+            static const char* const sLauncherPaths[] = { "fat:/_picoboot.nds" };
+            FILINFO info;
+            for (const char* path : sLauncherPaths)
+            {
+                if (f_stat(path, &info) == FR_OK)
+                {
+                    pload_setLauncherPath(path);
+                    hasLauncherPath = true;
+                    break;
+                }
+            }
+        }
+
+        // One line a boot in the log on the card, which is the only place a
+        // console says anything: what the in-game exit hangs on.
+        extern u8 gDldiStub[];
+        char dldiName[41];
+        memcpy(dldiName, gDldiStub + 0x10, 40);
+        dldiName[40] = 0;
+        LOG_ERROR("Boot: launcher path %s (%s), dldi \"%s\"\n",
+            hasLauncherPath ? "known" : "unknown",
+            argc >= 1 && argv[0] != nullptr && argv[0][0] != 0 ? "from the kernel" : "looked up",
+            dldiName);
     }
 
     LOG_DEBUG("ARM9 Start\n");

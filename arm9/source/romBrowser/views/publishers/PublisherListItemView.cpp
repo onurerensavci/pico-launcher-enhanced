@@ -15,10 +15,7 @@
 
 #define NAME_LABEL_X        24
 #define NAME_LABEL_Y        5
-#define NAME_LABEL_WIDTH    148
-
-#define COUNT_LABEL_WIDTH   44
-#define COUNT_LABEL_X       (PublisherListItemView::WIDTH - 4 - COUNT_LABEL_WIDTH)
+#define COUNT_LABEL_MAX     96
 #define COUNT_LABEL_Y       7
 
 // The recents list's highlight sprite: 64 px wide, laid end to end.
@@ -28,12 +25,14 @@ PublisherListItemView::PublisherListItemView(SharedPtr<PublishersViewModel> view
     const VramOffsets& vramOffsets, const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
     : _viewModel(std::move(viewModel))
-    , _nameLabel(Label2DView::CreateShared(NAME_LABEL_WIDTH, 16,
+    , _nameLabel(Label2DView::CreateShared(192, 16,
         ScoreTable::MaxPublisherNameLength + 1, fontRepository->GetFont(FontType::Regular10)))
-    , _countLabel(Label2DView::CreateShared(COUNT_LABEL_WIDTH, 16, 12, fontRepository->GetFont(FontType::Medium7_5)))
+    , _countLabel(Label2DView::CreateShared(COUNT_LABEL_MAX, 16, 24, fontRepository->GetFont(FontType::Medium7_5)))
     , _vramOffsets(vramOffsets)
     , _materialColorScheme(materialColorScheme)
 {
+    _stateWidth = std::min(_viewModel->GetStateWidth(), COUNT_LABEL_MAX);
+    _nameLabel->SetVisibleWidth(WIDTH - NAME_LABEL_X - 4 - _stateWidth - 4);
     _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
     _countLabel->SetHorizontalAlignment(Alignment::End);
     AddChildTail(_nameLabel.GetPointer());
@@ -45,16 +44,15 @@ void PublisherListItemView::SetItem(int index)
     _index = index;
     _active = index == _viewModel->GetActiveItem();
     _nameLabel->SetText(_viewModel->GetItemName(index));
-    u32 gameCount = _viewModel->GetItemGameCount(index);
-    char countText[12];
-    mini_snprintf(countText, sizeof(countText), gameCount == 1 ? "%u game" : "%u games", gameCount);
-    _countLabel->SetText(countText);
+    char stateText[24];
+    _viewModel->GetItemState(index, stateText, sizeof(stateText));
+    _countLabel->SetText(stateText);
 }
 
 void PublisherListItemView::Update()
 {
     _nameLabel->SetPosition(_position.x + NAME_LABEL_X, _position.y + NAME_LABEL_Y);
-    _countLabel->SetPosition(_position.x + COUNT_LABEL_X, _position.y + COUNT_LABEL_Y);
+    _countLabel->SetPosition(_position.x + WIDTH - 4 - COUNT_LABEL_MAX, _position.y + COUNT_LABEL_Y);
     ViewContainer::Update();
 }
 
@@ -108,7 +106,7 @@ bool PublisherListItemView::HandleInput(const InputProvider& inputProvider, Focu
 {
     if (inputProvider.Triggered(InputKey::A))
     {
-        _viewModel->ActivateItem(_index);
+        Pick();
         return true;
     }
     return ViewContainer::HandleInput(inputProvider, focusManager);
@@ -132,9 +130,16 @@ void PublisherListItemView::HandlePenUp(const Point& lastTouchPoint, FocusManage
     if (_penDown && GetBounds().Contains(lastTouchPoint))
     {
         if (focusManager.GetCurrentFocus().GetPointer() == this)
-            _viewModel->ActivateItem(_index);
+            Pick();
         else
             focusManager.Focus(SharedFromThis());
     }
     _penDown = false;
+}
+
+void PublisherListItemView::Pick()
+{
+    _viewModel->ActivateItem(_index);
+    if (!_viewModel->ClosesOnPick())
+        SetItem(_index);
 }

@@ -28,6 +28,8 @@
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/recents/RecentsBottomSheetView.h"
 #include "romBrowser/views/publishers/PublishersBottomSheetView.h"
+#include "romBrowser/viewModels/OptionsViewModel.h"
+#include "backlightIpc.h"
 #include "gui/color/TopScreenColorFix.h"
 #include "romBrowser/views/statistics/StatisticsBottomSheetView.h"
 #include "romBrowser/viewModels/DeleteConfirmViewModel.h"
@@ -227,6 +229,9 @@ void App::Run()
     // before the theme loads its top background, which goes through the fix too
     gTopScreenColorFix.SetLevel(_appSettingsService.GetAppSettings().topScreenColorFix);
     _subObjPltt.SetTopScreen(gTopScreenColorFix.IsOn());
+    gLiveOptions.clock = _appSettingsService.GetAppSettings().clock;
+    gLiveOptions.autoDim = _appSettingsService.GetAppSettings().autoDim;
+    gLiveOptions.coverBackground = _appSettingsService.GetAppSettings().coverBackground;
     LoadTheme();
 
     // Before the io thread starts and anything sorts or draws: both read it.
@@ -624,7 +629,11 @@ void App::HandleShowMenuTrigger()
 void App::HandleShowPublishersTrigger()
 {
     CloseSheetIfLeavingMenu();
-    auto publishersViewModel = SharedPtr<PublishersViewModel>::MakeShared(&_romBrowserController);
+    if (_romBrowserController.GetStateMachine().GetPreviousState() == RomBrowserState::DisplaySettings)
+        _dialogPresenter.CloseDialog();
+    SharedPtr<PublishersViewModel> publishersViewModel = _romBrowserController.IsOptionsSheet()
+        ? SharedPtr<PublishersViewModel>(SharedPtr<OptionsViewModel>::MakeShared(&_romBrowserController))
+        : SharedPtr<PublishersViewModel>::MakeShared(&_romBrowserController);
     auto publishersDialog = PublishersBottomSheetView::CreateShared(
         std::move(publishersViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
     _dialogPresenter.ShowDialog(std::move(publishersDialog));
@@ -773,6 +782,9 @@ void App::Update()
     // Copying the captured frame out of vram is far too long for vblank, so it
     // happens here, in the visible period.
     _screenshot.Update();
+
+    gCoverBackground.Step();
+    UpdateAutoDim();
 
     // The io thread is what finishes a capture, so the answer turns up a few
     // frames after the shutter. Saying so only once it is on the card means the
@@ -1116,5 +1128,31 @@ void App::HandleInput()
             _romBrowserBottomScreenView->HandlePenMove(touchPoint, _focusManager);
         }
         _lastTouchPoint = touchPoint;
+    }
+}
+
+// The backlight drops to its lowest level once nothing was pressed or touched
+// for the time set in the options, and comes back with the next press. Only
+// with a level of the user's to come back to, which the options see to.
+void App::UpdateAutoDim()
+{
+    u32 seconds = LiveOptions::kAutoDimSeconds[gLiveOptions.autoDim];
+    int level = _appSettingsService.GetAppSettings().backlightLevel;
+    if (_inputProvider.GetCurrentKeys() != (InputKey)0 || seconds == 0 || level < 0)
+    {
+        _idleFrames = 0;
+        if (_dimmed)
+        {
+            _dimmed = false;
+            if (level >= 0)
+                backlight_setLevel(level);
+        }
+        return;
+    }
+    if (!_dimmed && ++_idleFrames >= seconds * 60)
+    {
+        _dimmed = true;
+        if (level > 0)
+            backlight_setLevel(0);
     }
 }

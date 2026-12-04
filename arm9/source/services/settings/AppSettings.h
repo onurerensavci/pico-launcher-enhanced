@@ -23,6 +23,15 @@ public:
     /// @brief How much the top screen's colours are shifted towards blue to make up
     ///        for a yellowed panel: 0 = off .. 3 = strong.
     u8 topScreenColorFix = 0;
+    /// @brief The clock in the app bar: 0 = off, 1 = 24 hour, 2 = 12 hour.
+    u8 clock = 1;
+    /// @brief Dims the backlight to its lowest level when nothing was pressed for a
+    ///        while, on a console with levels: 0 = off, else an index into
+    ///        LiveOptions::kAutoDimSeconds.
+    u8 autoDim = 0;
+    /// @brief A custom theme's top screen shows the selected game's cover, enlarged
+    ///        and toned down, in place of its own picture.
+    bool coverBackground = false;
     static constexpr u32 EXIT_COMBO_MAX_LENGTH = 64;
     /// @brief The in-game exit combo as settings.json has it, kept to write it back
     ///        unchanged when it fits, and its keys for Pico Loader Enhanced: 0 when it

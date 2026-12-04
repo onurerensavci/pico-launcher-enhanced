@@ -489,15 +489,23 @@ void RomBrowserController::HideAbout()
 
 void RomBrowserController::ShowPublishers()
 {
+    _optionsSheet = false;
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowPublishers);
+}
+
+void RomBrowserController::ShowOptions()
+{
+    _optionsSheet = true;
     _stateMachine.Fire(RomBrowserStateTrigger::ShowPublishers);
 }
 
 void RomBrowserController::HidePublishers()
 {
+    SavePendingSettings();
     _stateMachine.Fire(RomBrowserStateTrigger::HidePublishers);
 }
 
-void RomBrowserController::HideDisplaySettings()
+void RomBrowserController::SavePendingSettings()
 {
     if (_saveSettingsPending)
     {
@@ -508,6 +516,11 @@ void RomBrowserController::HideDisplaySettings()
             return TaskResult<void>::Completed();
         });
     }
+}
+
+void RomBrowserController::HideDisplaySettings()
+{
+    SavePendingSettings();
     _stateMachine.Fire(RomBrowserStateTrigger::HideDisplaySettings);
 }
 

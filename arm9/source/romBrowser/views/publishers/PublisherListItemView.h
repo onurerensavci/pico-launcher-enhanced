@@ -46,6 +46,9 @@ private:
     int _index = -1;
     bool _active = false;
     bool _penDown = false;
+    int _stateWidth = 44;
+
+    void Pick();
 
     PublisherListItemView(SharedPtr<PublishersViewModel> viewModel, const VramOffsets& vramOffsets,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);

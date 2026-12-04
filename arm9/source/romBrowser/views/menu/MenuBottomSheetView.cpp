@@ -317,6 +317,10 @@ u32 MenuBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned in
 
 bool MenuBottomSheetView::IsShown(int index) const
 {
+    // Language is in the options behind the display settings now; its entry is
+    // still made, like New save's for a file that is no DS game, and never added.
+    if (index == ITEM_LANGUAGE)
+        return false;
     return _isDsGame || kEntries[index].row != kEntries[ITEM_NEW_SAVE].row;
 }
 

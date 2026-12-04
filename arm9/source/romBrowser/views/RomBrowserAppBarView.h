@@ -1,6 +1,7 @@
 #pragma once
 #include "gui/views/ViewContainer.h"
 #include "AppBarView.h"
+#include "gui/views/Label2DView.h"
 #include "../viewModels/RomBrowserAppBarViewModel.h"
 
 class RomBrowserDisplayMode;
@@ -12,6 +13,7 @@ class RomBrowserAppBarView : public ViewContainer
 
 public:
     void InitVram(const VramContext& vramContext) override;
+    void Update() override;
     void Draw(GraphicsContext& graphicsContext) override;
 
     Rectangle GetBounds() const override
@@ -43,6 +45,10 @@ private:
     SharedPtr<AppBarView> _appBarView;
     u32 _batteryDotVramOffset = 0;
     bool _hasBatteryDot = false;
+    SharedPtr<Label2DView> _clockLabel;
+    u32 _clockFrames = 0;
+    u32 _clockMode = 0xFF;
+    u32 _clockStamp = 0xFFFE;
 
     RomBrowserAppBarView(
         RomBrowserAppBarViewModel* viewModel, const RomBrowserDisplayMode& displayMode,

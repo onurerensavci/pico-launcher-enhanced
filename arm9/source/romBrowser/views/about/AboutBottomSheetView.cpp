@@ -11,14 +11,23 @@
 #include "themes/IFontRepository.h"
 #include "lnhChipLogo.h"
 #include "rasalopaAvatar.h"
+#include "skullArt.h"
 #include "Version.h"
 #include "AboutBottomSheetView.h"
 
 // Placed from the sheet's top edge, which rests at y 32 once the sheet is
 // open. No title: the two columns say what the sheet is.
-#define COLUMN_WIDTH        128
-#define LEFT_X              0
-#define RIGHT_X             128
+// Three makers side by side: the launcher, the fork and this edition. A
+// label is 96 wide and centred on its third of the sheet, so the outer two
+// hang a few pixels over the edge, where they are empty.
+#define COLUMN_WIDTH        96
+#define LEFT_X              -5
+#define RIGHT_X             80
+#define THIRD_X             165
+
+// This edition's mark, a pixel skull drawn in the text colour like the chip.
+#define SKULL_ART           32
+#define SKULL_X             (THIRD_X + (COLUMN_WIDTH - SKULL_ART) / 2)
 
 // The chip logo is the boot splash's own, its 40 px of art brought to 32.
 #define LOGO_ART            32
@@ -81,6 +90,8 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     mini_snprintf(text, sizeof(text), "Enhanced %s", version);
     _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, text, Alignment::Center);
     _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by rasalopa", Alignment::Center);
+    _editionName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, "PicoTools", Alignment::Center);
+    _editionBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by onurerensavci", Alignment::Center);
 
     // "rasalopa/pico-launcher-enhanced @ 2173910": where the build came from
     // and which commit, as far as the build knows. The version is in the
@@ -145,6 +156,7 @@ void AboutBottomSheetView::InitVram(const VramContext& vramContext)
         return;
     _logoVramOffset = LoadSprite(*objVramManager, lnhChipLogoTiles, lnhChipLogoTilesLen);
     _avatarVramOffset = LoadSprite(*objVramManager, rasalopaAvatarTiles, rasalopaAvatarTilesLen);
+    _skullVramOffset = LoadSprite(*objVramManager, skullArtTiles, skullArtTilesLen);
 }
 
 u32 AboutBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
@@ -161,6 +173,8 @@ void AboutBottomSheetView::Update()
     _upstreamBy->SetPosition(LEFT_X, y + BY_Y);
     _forkName->SetPosition(RIGHT_X, y + NAME_Y);
     _forkBy->SetPosition(RIGHT_X, y + BY_Y);
+    _editionName->SetPosition(THIRD_X, y + NAME_Y);
+    _editionBy->SetPosition(THIRD_X, y + BY_Y);
     _buildLabel->SetPosition(BUILD_X, y + BUILD_Y);
     _rangeLabel->SetPosition(RANGE_X, y + BUILD_Y);
     for (int i = 0; i < VISIBLE_COMMANDS; i++)
@@ -191,6 +205,8 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
         paint(_upstreamBy, body);
         paint(_forkName, bright);
         paint(_forkBy, body);
+        paint(_editionName, bright);
+        paint(_editionBy, body);
         paint(_buildLabel, faint);
         for (int i = 0; i < VISIBLE_COMMANDS; i++)
         {
@@ -210,6 +226,17 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
                 GradientPalette(back, body), logoY, logoY + LOGO_ART);
             auto oams = graphicsContext.GetOamManager().AllocOams(1);
             OamBuilder::OamWithSize<LOGO_ART, LOGO_ART>(LOGO_X, logoY, _logoVramOffset >> 7)
+                .WithPalette16(paletteRow)
+                .WithPriority(graphicsContext.GetPriority())
+                .Build(oams[0]);
+        }
+
+        if (graphicsContext.IsVisible(Rectangle(SKULL_X, logoY, SKULL_ART, SKULL_ART)))
+        {
+            u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
+                GradientPalette(back, bright), logoY, logoY + SKULL_ART);
+            auto oams = graphicsContext.GetOamManager().AllocOams(1);
+            OamBuilder::OamWithSize<SKULL_ART, SKULL_ART>(SKULL_X, logoY, _skullVramOffset >> 7)
                 .WithPalette16(paletteRow)
                 .WithPriority(graphicsContext.GetPriority())
                 .Build(oams[0]);

@@ -43,6 +43,10 @@ public:
     CompletedFilter GetCompletedFilter() const override { return _completedFilter; }
     void SetPublisherFilter(int publisher) override;
     int GetPublisherFilter() const override { return _publisherFilter; }
+    void ShowOptions() override;
+    bool IsOptionsSheet() const override { return _optionsSheet; }
+    AppSettings& GetAppSettings() override { return _appSettingsService->GetAppSettings(); }
+    void SettingsChanged() override { _saveSettingsPending = true; }
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
@@ -202,6 +206,8 @@ private:
     volatile bool _loaderSetsGameLanguage = false;
     bool _loaderApiVersionQueued = false;
     bool _saveSettingsPending = false;
+    bool _optionsSheet = false;
+    void SavePendingSettings();
     std::unique_ptr<CoverRepository> _coverRepository;
     std::unique_ptr<IconRepository> _iconRepository;
     std::unique_ptr<BannerRepository> _bannerRepository;

@@ -47,6 +47,10 @@ public:
             _scrimTexVramOffset, _scrimPlttVramOffset);
     }
 
+    const IFontRepository* GetFontRepository() const override { return _fontRepository; }
+    const MaterialColorScheme* GetMaterialColorScheme() const override { return _materialColorScheme; }
+    bool HasAppBarScrim() const override { return true; }
+
     SharedPtr<BannerView> CreateFileInfoView() const override
     {
         return CustomFileInfoView::CreateShared(_customThemeInfo, _fontRepository);

@@ -5,10 +5,12 @@
 #include "core/math/RgbMixer.h"
 #include "mainBg.h"
 #include "gui/color/TopScreenColorFix.h"
+#include "services/options/CoverBackground.h"
 #include "MaterialSubBackground.h"
 
 void MaterialSubBackground::LoadResources(const ITheme& theme, const VramContext& vramContext)
 {
+    gCoverBackground.OnNoThemePicture();
     mem_setVramHMapping(MEM_VRAM_H_LCDC);
     RgbMixer::MakeGradientPalette((u16*)0x06898020,
         _materialColorScheme->inverseOnSurface, _materialColorScheme->secondaryContainer);

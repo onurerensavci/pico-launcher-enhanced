@@ -23,6 +23,9 @@ public:
 
     bool IsActualCover() const override { return true; }
 
+    const u8* GetBitmap() const override { return _isLoaded ? _coverBuffer : nullptr; }
+    const u16* GetPalette() const override { return _isLoaded ? _palette : nullptr; }
+
     /// @brief Returns whether the file was read as a 128x96 8 bpp BMP.
     /// @return \c true when the cover was loaded, or \c false when it should not be shown.
     bool IsLoaded() const { return _isLoaded; }

@@ -22,6 +22,7 @@
 #include "coverflowIcon.h"
 #include "themeIcon.h"
 #include "hideEmptyFoldersIcon.h"
+#include "optionsIcon.h"
 #include "../IRomBrowserController.h"
 #include "gui/input/InputProvider.h"
 #include "themes/material/MaterialColorScheme.h"
@@ -77,6 +78,11 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
         IconButtonView::State::NoToggle,
         md::sys::color::inverseOnSurface,
         materialColorScheme))
+    , _optionsButton(IconButton2DView::CreateShared(
+        IconButtonView::Type::Standard,
+        IconButtonView::State::NoToggle,
+        md::sys::color::inverseOnSurface,
+        materialColorScheme))
     , _hideEmptyFoldersButton(IconButton2DView::CreateShared(
         IconButtonView::Type::Tonal,
         IconButtonView::State::ToggleUnselected,
@@ -102,6 +108,12 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
         self->_viewModel->SetHideEmptyFolders(!self->_viewModel->GetHideEmptyFolders());
     }, this);
     AddChildTail(_hideEmptyFoldersButton.GetPointer());
+
+    _optionsButton->SetAction([] (IconButtonView*, void* arg)
+    {
+        ((DisplaySettingsBottomSheetView*)arg)->_viewModel->ShowOptions();
+    }, this);
+    AddChildTail(_optionsButton.GetPointer());
 
     _layoutLabel->SetText(u"Layout");
     AddChildTail(_layoutLabel.GetPointer());
@@ -213,6 +225,7 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
     if (objVramManager)
     {
         _themeButton->SetIconVramOffset(LoadIcon(*objVramManager, themeIconTiles, themeIconTilesLen));
+        _optionsButton->SetIconVramOffset(LoadIcon(*objVramManager, optionsIconTiles, optionsIconTilesLen));
         _hideEmptyFoldersButton->SetIconVramOffset(LoadIcon(*objVramManager, hideEmptyFoldersIconTiles, hideEmptyFoldersIconTilesLen));
 
         // layout options
@@ -247,6 +260,7 @@ void DisplaySettingsBottomSheetView::Update()
     BottomSheetView::Update();
     _themeButton->SetPosition(THEME_BUTTON_X, _position.y + THEME_BUTTON_Y);
     _hideEmptyFoldersButton->SetPosition(HIDE_EMPTY_FOLDERS_BUTTON_X, _position.y + HIDE_EMPTY_FOLDERS_BUTTON_Y);
+    _optionsButton->SetPosition(HIDE_EMPTY_FOLDERS_BUTTON_X - 36, _position.y + HIDE_EMPTY_FOLDERS_BUTTON_Y);
     _hideEmptyFoldersButton->SetState(_viewModel->GetHideEmptyFolders()
         ? IconButtonView::State::ToggleSelected
         : IconButtonView::State::ToggleUnselected);
@@ -348,6 +362,26 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
         else if (direction == FocusMoveDirection::Right)
         {
             return _themeButton;
+        }
+        else if (direction == FocusMoveDirection::Left)
+        {
+            return _optionsButton;
+        }
+        else
+        {
+            return nullptr;
+        }
+    }
+
+    if (currentFocus.GetPointer() == _optionsButton.GetPointer())
+    {
+        if (direction == FocusMoveDirection::Down)
+        {
+            return _layoutOptions[0];
+        }
+        else if (direction == FocusMoveDirection::Right)
+        {
+            return _hideEmptyFoldersButton;
         }
         else
         {
@@ -454,6 +488,7 @@ void DisplaySettingsBottomSheetView::SetGraphics(
 {
     _themeButton->SetGraphics(iconButtonVramToken);
     _hideEmptyFoldersButton->SetGraphics(iconButtonVramToken);
+    _optionsButton->SetGraphics(iconButtonVramToken);
     for (auto& layoutOption : _layoutOptions)
     {
         layoutOption->SetGraphics(iconButtonVramToken);

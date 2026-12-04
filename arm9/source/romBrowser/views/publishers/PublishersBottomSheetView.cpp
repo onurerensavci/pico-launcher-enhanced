@@ -34,8 +34,8 @@ PublishersBottomSheetView::PublishersBottomSheetView(SharedPtr<PublishersViewMod
     , _fontRepository(fontRepository)
     , _focusManager(focusManager)
 {
-    _titleLabel->SetText("Publishers");
-    _emptyLabel->SetText("No publishers in /_pico/scores.txt.");
+    _titleLabel->SetText(_viewModel->GetTitle());
+    _emptyLabel->SetText(_viewModel->GetEmptyText());
     AddChildTail(_titleLabel.GetPointer());
     if (_viewModel->GetItemCount() == 0)
         AddChildTail(_emptyLabel.GetPointer());

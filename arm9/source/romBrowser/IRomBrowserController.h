@@ -78,6 +78,14 @@ public:
     /// @brief The publisher list, reached from the menu.
     virtual void ShowPublishers() = 0;
     virtual void HidePublishers() = 0;
+    /// @brief The options list, reached from the display settings; it is shown
+    ///        by the publisher list's sheet, and IsOptionsSheet tells which.
+    virtual void ShowOptions() = 0;
+    virtual bool IsOptionsSheet() const = 0;
+    /// @brief The settings, for the options list to change; SettingsChanged has
+    ///        them written when the sheet closes.
+    virtual AppSettings& GetAppSettings() = 0;
+    virtual void SettingsChanged() = 0;
     /// @brief Whether the highlighted entry can be deleted at all. Folders and
     ///        support files cannot, so the app bar dims its delete button rather
     ///        than offering one that does nothing.

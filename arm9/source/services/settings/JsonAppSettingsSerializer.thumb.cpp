@@ -21,6 +21,9 @@
 #define KEY_LAUNCH_TRACKING          "launchTracking"
 #define KEY_EXIT_COMBO               "exitCombo"
 #define KEY_TOP_SCREEN_COLOR_FIX     "topScreenColorFix"
+#define KEY_CLOCK                    "clock"
+#define KEY_AUTO_DIM                 "autoDim"
+#define KEY_COVER_BACKGROUND         "coverBackground"
 #define KEY_FILE_ASSOCIATIONS        "fileAssociations"
 #define KEY_FILE_ASSOCIATIONS_APPLICATION_PATH  "appPath"
 
@@ -243,6 +246,12 @@ static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& leng
         json[KEY_EXIT_COMBO] = appSettings->exitCombo.GetString();
     if (appSettings->topScreenColorFix != 0)
         json[KEY_TOP_SCREEN_COLOR_FIX] = appSettings->topScreenColorFix;
+    if (appSettings->clock != 1)
+        json[KEY_CLOCK] = appSettings->clock;
+    if (appSettings->autoDim != 0)
+        json[KEY_AUTO_DIM] = appSettings->autoDim;
+    if (appSettings->coverBackground)
+        json[KEY_COVER_BACKGROUND] = true;
     serializeFileAssociations(json, appSettings);
 
     u32 outputSize = measureJsonPretty(json);
@@ -318,6 +327,11 @@ static void readJson(AppSettings* appSettings, const JsonDocument& json)
 
     int colorFix = json[KEY_TOP_SCREEN_COLOR_FIX] | 0;
     appSettings->topScreenColorFix = colorFix >= 0 && colorFix <= 3 ? colorFix : 0;
+    int clock = json[KEY_CLOCK] | 1;
+    appSettings->clock = clock >= 0 && clock <= 2 ? clock : 1;
+    int autoDim = json[KEY_AUTO_DIM] | 0;
+    appSettings->autoDim = autoDim >= 0 && autoDim <= 4 ? autoDim : 0;
+    appSettings->coverBackground = json[KEY_COVER_BACKGROUND] | false;
     tryParseFileAssociations(json[KEY_FILE_ASSOCIATIONS], appSettings);
 }
 

@@ -38,6 +38,11 @@ public:
     ///         or false when the graphic is a (generic) placeholder.
     virtual bool IsActualCover() const = 0;
 
+    /// @brief The cover as 128x96 palette indices, rows bottom up, and its 256
+    ///        colours, for the cover background; nullptr when there is no such thing.
+    virtual const u8* GetBitmap() const { return nullptr; }
+    virtual const u16* GetPalette() const { return nullptr; }
+
 protected:
     u32 _texVramOffset = 0;
     u32 _plttVramOffset = 0;

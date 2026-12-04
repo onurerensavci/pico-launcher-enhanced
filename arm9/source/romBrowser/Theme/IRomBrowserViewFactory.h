@@ -9,6 +9,8 @@
 #include "gui/views/RecyclerViewBase.h"
 
 class VramContext;
+class IFontRepository;
+class MaterialColorScheme;
 class VBlankTextureLoader;
 class RomBrowserViewModel;
 class IThemeFileIconFactory;
@@ -52,6 +54,13 @@ public:
         int startButtonCount, int endButtonCount) const = 0;
 
     virtual SharedPtr<BannerView> CreateFileInfoView() const = 0;
+
+    /// @brief For what the app bar draws itself, the clock: the fonts, the colours,
+    ///        and whether the bar is a dark band over the theme's art (a custom
+    ///        theme) or the theme's own surface (Material).
+    virtual const IFontRepository* GetFontRepository() const = 0;
+    virtual const MaterialColorScheme* GetMaterialColorScheme() const = 0;
+    virtual bool HasAppBarScrim() const = 0;
 
     virtual SharedPtr<RecyclerViewBase> CreateCoverFlowRecyclerView() const = 0;
 

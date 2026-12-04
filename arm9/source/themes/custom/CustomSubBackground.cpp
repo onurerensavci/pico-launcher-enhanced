@@ -4,6 +4,7 @@
 #include "../ITheme.h"
 #include "ThemeTimeOfDay.h"
 #include "gui/color/TopScreenColorFix.h"
+#include "services/options/CoverBackground.h"
 #include "CustomSubBackground.h"
 
 void CustomSubBackground::VBlank()
@@ -32,5 +33,10 @@ void CustomSubBackground::LoadResources(const ITheme& theme, const VramContext& 
         gTopScreenColorFix.ApplyTo((u16*)tmpBuf.get(), 256 * 192);
         memcpy((u8*)BG_GFX_SUB + 0x8000, tmpBuf.get(), 256 * 192 * 2);
         file->Close();
+        gCoverBackground.OnThemePictureLoaded();
+    }
+    else
+    {
+        gCoverBackground.OnNoThemePicture();
     }
 }

@@ -72,6 +72,11 @@ public:
         _romBrowserController->HideDisplaySettings();
     }
 
+    void ShowOptions()
+    {
+        _romBrowserController->ShowOptions();
+    }
+
     void GotoSettingsScreen()
     {
         _romBrowserController->GotoSettingsScreen();

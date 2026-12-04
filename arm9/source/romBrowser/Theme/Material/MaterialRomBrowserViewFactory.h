@@ -47,6 +47,10 @@ public:
         return MaterialAppBarView::CreateShared(x, y, orientation, startButtonCount, endButtonCount, _materialColorScheme);
     }
 
+    const IFontRepository* GetFontRepository() const override { return _fontRepository; }
+    const MaterialColorScheme* GetMaterialColorScheme() const override { return _materialColorScheme; }
+    bool HasAppBarScrim() const override { return false; }
+
     SharedPtr<BannerView> CreateFileInfoView() const override
     {
         return MaterialFileInfoCardView::CreateShared(_materialColorScheme, _fontRepository);

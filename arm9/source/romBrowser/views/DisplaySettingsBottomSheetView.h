@@ -40,6 +40,9 @@ private:
     /// @brief Toggles RomBrowserDisplaySettings::hideEmptyFolders. Lives in
     ///        the title row (icon-only, like the theme button) - the layout/
     ///        sorting/brightness rows below already fill the sheet's height.
+    /// @brief Opens the options list: the screen, the clock, the cover background
+    ///        and the game's language.
+    SharedPtr<IconButton2DView> _optionsButton;
     SharedPtr<IconButton2DView> _hideEmptyFoldersButton;
     SharedPtr<Label2DView> _layoutLabel;
     SharedPtr<Label2DView> _sortingLabel;

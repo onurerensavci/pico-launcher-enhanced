@@ -26,6 +26,7 @@
 #include "services/scores/ScoreTable.h"
 #include "ScoreColor.h"
 #include "gui/color/TopScreenColorFix.h"
+#include "services/options/CoverBackground.h"
 #include "RomBrowserTopScreenView.h"
 
 // Markers are 16 px sprites with 12 px of shape inside, laid 15 apart so that
@@ -152,6 +153,9 @@ void RomBrowserTopScreenView::Update()
             {
                 _selectedFileCover = std::move(cover);
                 _coverGraphicsUploaded = false;
+                gCoverBackground.SetCover(
+                    _selectedFileCover->IsActualCover() ? _selectedFileCover->GetBitmap() : nullptr,
+                    _selectedFileCover->GetPalette());
             }
         }
     }

@@ -165,6 +165,9 @@ private:
     void HandleHideMenuTrigger();
     void HandleShowAboutTrigger();
     void HandleHideAboutTrigger();
+    void UpdateAutoDim();
+    u32 _idleFrames = 0;
+    bool _dimmed = false;
     void HandleShowPublishersTrigger();
     void HandleHidePublishersTrigger();
     void HandleShowSavePickerTrigger();

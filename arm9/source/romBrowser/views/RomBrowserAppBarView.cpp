@@ -16,6 +16,12 @@
 #include "gui/palette/GradientPalette.h"
 #include "gui/IVramManager.h"
 #include "../DisplayMode/RomBrowserDisplayMode.h"
+#include "../Theme/IRomBrowserViewFactory.h"
+#include "themes/material/MaterialColorScheme.h"
+#include "themes/IFontRepository.h"
+#include "services/options/LiveOptions.h"
+#include "core/mini-printf.h"
+#include "rtcIpc.h"
 #include "RomBrowserAppBarView.h"
 
 RomBrowserAppBarView::RomBrowserAppBarView(
@@ -25,6 +31,23 @@ RomBrowserAppBarView::RomBrowserAppBarView(
 {
     _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 2);
     AddChildTail(_appBarView.GetPointer());
+
+    // The clock: white on a custom theme's dark band, the surface's own text
+    // colour on Material.
+    _clockLabel = Label2DView::CreateShared(32, 16, 8,
+        romBrowserViewFactory->GetFontRepository()->GetFont(FontType::Medium10));
+    const auto scheme = romBrowserViewFactory->GetMaterialColorScheme();
+    if (romBrowserViewFactory->HasAppBarScrim())
+    {
+        _clockLabel->SetBackgroundColor(Rgb<8, 8, 8>(40, 40, 40));
+        _clockLabel->SetForegroundColor(Rgb<8, 8, 8>(255, 255, 255));
+    }
+    else
+    {
+        _clockLabel->SetBackgroundColor(scheme->GetColor(md::sys::color::inverseOnSurface));
+        _clockLabel->SetForegroundColor(scheme->onSurfaceVariant);
+    }
+    AddChildTail(_clockLabel.GetPointer());
 
     _appBarView->SetButtonAction(APP_BAR_BUTTON_BACK, [] (IconButtonView* sender, void* arg)
     {
@@ -108,6 +131,58 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         // }
         // _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, displaySettingsIconVramOffset);
     }
+}
+
+static u32 fromBcd(u32 value)
+{
+    return (value >> 4) * 10 + (value & 0xF);
+}
+
+// The clock sits before the battery light: left of it in a bar along the top,
+// above it in a bar down the side. Read once a second, which is one ipc call.
+void RomBrowserAppBarView::Update()
+{
+    auto menu = _appBarView->GetButtonBounds(APP_BAR_BUTTON_MENU);
+    if (_appBarView->GetOrientation() == AppBarView::Orientation::Horizontal)
+    {
+        _clockLabel->SetHorizontalAlignment(Alignment::End);
+        _clockLabel->SetPosition(menu.GetX() - 18 - 6 - 32, menu.GetY() + 9);
+    }
+    else
+    {
+        _clockLabel->SetHorizontalAlignment(Alignment::Center);
+        _clockLabel->SetPosition(menu.GetX(), menu.GetY() - 18 - 4 - 12);
+    }
+
+    u32 mode = gLiveOptions.clock;
+    if (mode != _clockMode || ++_clockFrames >= 60)
+    {
+        _clockFrames = 0;
+        _clockMode = mode;
+        char text[8] = "";
+        u32 stamp = 0xFFFF;
+        if (mode != 0)
+        {
+            rtc_datetime_t dateTime;
+            rtc_readDateTime(&dateTime);
+            u32 hour = fromBcd(dateTime.time.hour & 0x3F);
+            u32 minute = fromBcd(dateTime.time.minute & 0x7F);
+            // a clock that was never set, or an emulator without one, reads all zero
+            if (hour < 24 && minute < 60 && dateTime.date.monthDay != 0)
+            {
+                stamp = hour * 60 + minute;
+                if (mode == 2)
+                    hour = hour % 12 == 0 ? 12 : hour % 12;
+                mini_snprintf(text, sizeof(text), mode == 2 ? "%d:%02d" : "%02d:%02d", hour, minute);
+            }
+        }
+        if (stamp != _clockStamp || text[0] == 0)
+        {
+            _clockStamp = stamp;
+            _clockLabel->SetText(text);
+        }
+    }
+    ViewContainer::Update();
 }
 
 // The battery light: a dot next to the menu button, green, yellow or red. A DS

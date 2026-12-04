@@ -45,6 +45,8 @@ private:
     SharedPtr<Label2DView> _upstreamBy;
     SharedPtr<Label2DView> _forkName;
     SharedPtr<Label2DView> _forkBy;
+    SharedPtr<Label2DView> _editionName;
+    SharedPtr<Label2DView> _editionBy;
     SharedPtr<Label2DView> _buildLabel;
     SharedPtr<Label2DView> _commandButtons[VISIBLE_COMMANDS];
     SharedPtr<Label2DView> _commandLabels[VISIBLE_COMMANDS];
@@ -52,6 +54,7 @@ private:
     SharedPtr<Label2DView> _rangeLabel;
     u32 _logoVramOffset = 0;
     u32 _avatarVramOffset = 0;
+    u32 _skullVramOffset = 0;
     int _scroll = -1;
 
     AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,

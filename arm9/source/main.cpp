@@ -1,4 +1,5 @@
 #include "common.h"
+#include <nds/exceptions.h>
 #include "core/mini-printf.h"
 #include "core/di.h"
 #include <libtwl/gfx/gfx.h>
@@ -153,12 +154,21 @@ static bool shouldMountDsiSd(int argc, char* argv[], bool dldiInitSuccessfull)
 
 char gBootInfo[128] = "";
 
+// Before the other static constructors: a crash in one of them shows the full screen too.
+__attribute__((constructor(101))) static void earlyCrashScreen()
+{
+    defaultExceptionHandler();
+}
+
 int main(int argc, char* argv[])
 {
     REG_MASTER_BRIGHT = 0x4010;
     REG_MASTER_BRIGHT_SUB = 0x4010;
 
     bool dldiInitSuccessful = false;
+    // the full crash screen, with the address and the registers: the short one
+    // only names the kind of crash, which is no use on a console
+    defaultExceptionHandler();
     Environment::Initialize();
 
     heap_init();

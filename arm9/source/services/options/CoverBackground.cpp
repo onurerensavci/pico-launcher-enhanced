@@ -1,6 +1,6 @@
 #include "common.h"
 #include <string.h>
-#include <new>
+#include <stdlib.h>
 #include <nds/arm9/background.h>
 #include "gui/color/TopScreenColorFix.h"
 #include "LiveOptions.h"
@@ -32,7 +32,7 @@ bool CoverBackground::Prepare()
 {
     if (!_themePicture)
     {
-        _themePicture.reset(new(std::nothrow) u16[SCREEN_WIDTH * SCREEN_HEIGHT]);
+        _themePicture.reset((u16*)malloc(SCREEN_WIDTH * SCREEN_HEIGHT * 2));
         if (!_themePicture)
             return false;
         memcpy(_themePicture.get(), picture(), SCREEN_WIDTH * SCREEN_HEIGHT * 2);
@@ -57,9 +57,9 @@ void CoverBackground::SetCover(const u8* bitmap, const u16* palette)
     else
     {
         if (!_cover)
-            _cover.reset(new(std::nothrow) u8[COVER_STRIDE * COVER_HEIGHT]);
+            _cover.reset((u8*)malloc(COVER_STRIDE * COVER_HEIGHT));
         if (!_colors)
-            _colors.reset(new(std::nothrow) u8[256 * 3]);
+            _colors.reset((u8*)malloc(256 * 3));
         if (!_cover || !_colors)
             return;
         memcpy(_cover.get(), bitmap, COVER_STRIDE * COVER_HEIGHT);

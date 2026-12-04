@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include <memory>
+#include <stdlib.h>
 
 /// @brief Paints the selected game's cover over a custom theme's top screen
 ///        picture: enlarged to fill the screen, smoothed and toned towards the
@@ -38,10 +39,14 @@ private:
     State _state = State::Idle;
     u8 _wait = 0;
     u16 _row = 0;
-    std::unique_ptr<u16[]> _themePicture;
-    std::unique_ptr<u8[]> _cover;
+    // malloc and free, not new (std::nothrow): that pulls in the exception runtime,
+    // whose static constructor allocates before the launcher's heap exists, which
+    // is a null read a console faults on and an emulator lets through.
+    struct Free { void operator()(void* p) const { free(p); } };
+    std::unique_ptr<u16[], Free> _themePicture;
+    std::unique_ptr<u8[], Free> _cover;
     /// The cover's palette, toned, as 5-bit r, g, b.
-    std::unique_ptr<u8[]> _colors;
+    std::unique_ptr<u8[], Free> _colors;
 
     bool Prepare();
 };

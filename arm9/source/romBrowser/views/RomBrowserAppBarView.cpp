@@ -125,19 +125,19 @@ void RomBrowserAppBarView::Draw(GraphicsContext& graphicsContext)
         : Rgb<8, 8, 8>(240, 60, 60);
     const Rgb<8, 8, 8> edge(color.r * 2 / 5, color.g * 2 / 5, color.b * 2 / 5);
 
-    // The sprite is 16x16 with a 10 px dot in its middle. Beside the menu button
+    // The sprite is 16x16 with a 14 px dot in its middle. Beside the menu button
     // in a bar along the top, above it in a bar down the side.
     auto menu = _appBarView->GetButtonBounds(APP_BAR_BUTTON_MENU);
     int x, y;
     if (_appBarView->GetOrientation() == AppBarView::Orientation::Horizontal)
     {
-        x = menu.GetX() - 14;
+        x = menu.GetX() - 15;
         y = menu.GetY() + menu.GetHeight() / 2 - 8;
     }
     else
     {
         x = menu.GetX() + menu.GetWidth() / 2 - 8;
-        y = menu.GetY() - 12;
+        y = menu.GetY() - 15;
     }
     if (!graphicsContext.IsVisible(Rectangle(x, y, 16, 16)))
         return;

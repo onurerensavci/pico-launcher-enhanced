@@ -14,7 +14,7 @@
 #define MARQUEE_END_FRAMES      90
 
 LabelView::LabelView(u32 width, u32 height, u32 maxStringLength, const nft2_header_t* font, bool a5i3)
-    : _width(width), _height(height)
+    : _width(width), _fullWidth(width), _height(height)
     , _maxStringLength(maxStringLength), _font(font)
     , _hAlign(Alignment::Start)
     , _stringWidth(0), _newStringWidth(0), _a5i3(a5i3)

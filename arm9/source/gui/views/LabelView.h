@@ -37,6 +37,22 @@ public:
 
     u32 GetStringWidth() const { return _stringWidth; }
 
+    /// @brief The width the label was made with.
+    u32 GetFullWidth() const { return _fullWidth; }
+
+    /// @brief Draws the text in less than the full width, so something can sit beside it:
+    ///        a marquee then scrolls within it. Up to the width the label was made with.
+    void SetVisibleWidth(u32 width)
+    {
+        if (width > _fullWidth)
+            width = _fullWidth;
+        if (width != _width)
+        {
+            _width = width;
+            _ellipsisStyleChanged = true;
+        }
+    }
+
     void SetBackgroundColor(const Rgb<8, 8, 8>& backgroundColor)
     {
         _backgroundColor = backgroundColor;
@@ -63,6 +79,7 @@ public:
 
 protected:
     u32 _width;
+    u32 _fullWidth;
     u32 _height;
     u32 _actualWidth;
     u32 _actualHeight;

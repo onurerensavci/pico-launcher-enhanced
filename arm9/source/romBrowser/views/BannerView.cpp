@@ -40,15 +40,47 @@ void BannerView::PlaceScore(Label2DView* const lines[3], const Rgb<8, 8, 8>& bac
         if (lines[i]->GetStringWidth() > 0)
             last = i;
     }
-    if (last < 0 || _score < 0)
+    // every other line gets its full width back, as the last line can change with the game
+    for (int i = 0; i < 3; i++)
+    {
+        if (i != last)
+            lines[i]->SetVisibleWidth(lines[i]->GetFullWidth());
+    }
+    if (last < 0)
     {
         // off screen until a line has text: the label can't hide itself
         _scoreLabel->SetPosition(0, 200);
         return;
     }
-    const auto bounds = lines[last]->GetBounds();
-    int textWidth = std::min<int>(lines[last]->GetStringWidth(), bounds.GetWidth());
-    _scoreLabel->SetPosition(bounds.GetX() + textWidth + SCORE_GAP, bounds.GetY());
+    Label2DView* line = lines[last];
+    // A name too long for its line scrolls. The first line keeps the ellipsis it
+    // was given (a file name shown as the title).
+    if (last > 0)
+        line->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
+    const auto bounds = line->GetBounds();
+    int fullWidth = line->GetFullWidth();
+    int textWidth = line->GetStringWidth();
+    if (_score < 0)
+    {
+        line->SetVisibleWidth(fullWidth);
+        _scoreLabel->SetPosition(0, 200);
+        return;
+    }
+    // "(92)" stays put at the end of the line, and a name too long to fit beside
+    // it scrolls in the room left of it.
+    int scoreWidth = _scoreLabel->GetStringWidth() > 0 ? (int)_scoreLabel->GetStringWidth() : 24;
+    int x;
+    if (textWidth + SCORE_GAP + scoreWidth <= fullWidth)
+    {
+        line->SetVisibleWidth(fullWidth);
+        x = bounds.GetX() + textWidth + SCORE_GAP;
+    }
+    else
+    {
+        line->SetVisibleWidth(std::max(fullWidth - SCORE_GAP - scoreWidth, 16));
+        x = bounds.GetX() + fullWidth - scoreWidth;
+    }
+    _scoreLabel->SetPosition(x, bounds.GetY());
     _scoreLabel->SetBackgroundColor(background);
     _scoreLabel->SetForegroundColor(ScoreColor(_score));
 }

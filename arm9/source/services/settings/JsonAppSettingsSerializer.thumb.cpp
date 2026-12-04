@@ -138,6 +138,8 @@ static const char* serializeRomBrowserSortMode(RomBrowserSortMode romBrowserSort
             return "NameDescending";
         case RomBrowserSortMode::LastModified:
             return "LastModified";
+        case RomBrowserSortMode::ScoreDescending:
+            return "ScoreDescending";
         default:
             return "";
     }
@@ -155,6 +157,8 @@ static bool tryParseRomBrowserSortMode(
         romBrowserSortMode = RomBrowserSortMode::NameDescending;
     else if (!strcasecmp(romBrowserDisplayModeString, "LastModified"))
         romBrowserSortMode = RomBrowserSortMode::LastModified;
+    else if (!strcasecmp(romBrowserDisplayModeString, "ScoreDescending"))
+        romBrowserSortMode = RomBrowserSortMode::ScoreDescending;
     else
         return false;
 

@@ -22,11 +22,28 @@
 #include "checkMarker.h"
 #include "starMarker.h"
 #include "stripChipBg.h"
+#include "scoreDigits.h"
+#include "services/scores/ScoreTable.h"
 #include "RomBrowserTopScreenView.h"
 
 // Markers are 16 px sprites with 12 px of shape inside, laid 15 apart so that
 // three of them read as one group rather than three things in a row.
 #define MARKER_STRIDE 15
+// Score digits are 5 px wide with a one pixel outline (scoreDigits.png, one
+// 16x16 frame per digit), drawn 6 apart so neighbouring outlines overlap.
+#define SCORE_DIGIT_STRIDE 6
+// Space between the score and the first marker.
+#define SCORE_GAP 4
+
+// Metacritic's own bands: green from 75, yellow from 50, red below.
+static Rgb<8, 8, 8> ScoreColor(int score)
+{
+    if (score >= 75)
+        return Rgb<8, 8, 8>(102, 204, 51);
+    if (score >= 50)
+        return Rgb<8, 8, 8>(255, 204, 51);
+    return Rgb<8, 8, 8>(240, 60, 60);
+}
 
 RomBrowserTopScreenView::RomBrowserTopScreenView(
     SharedPtr<RomBrowserViewModel> viewModel,
@@ -80,6 +97,9 @@ void RomBrowserTopScreenView::InitVram(const VramContext& vramContext)
         _chipVramOffset = objVramManager->Alloc(stripChipBgTilesLen);
         dma_ntrCopy32(3, stripChipBgTiles,
             objVramManager->GetVramAddress(_chipVramOffset), stripChipBgTilesLen);
+        _digitsVramOffset = objVramManager->Alloc(scoreDigitsTilesLen);
+        dma_ntrCopy32(3, scoreDigitsTiles,
+            objVramManager->GetVramAddress(_digitsVramOffset), scoreDigitsTilesLen);
     }
     int tileIndex = 0;
     vu16* mapPtr = (vu16*)((u8*)GFX_BG_SUB + 0x3800);
@@ -151,9 +171,12 @@ void RomBrowserTopScreenView::Update()
         _selectedFavorite = false;
         _selectedCompleted = false;
         _selectedStarred = false;
+        _selectedScore = ScoreTable::NoScore;
         if (selectedItem >= 0)
         {
             const auto& item = _viewModel->GetFileInfoManager().GetItem(selectedItem);
+            if (item.GetFileType()->GetClassification() != FileTypeClassification::Folder)
+                _selectedScore = gScoreTable.Find(item.GetFileName());
             // by file name, exactly like the browser filter resolves it. This
             // used to also try the loaded rom header's game code, which made the
             // heart appear for a file the filter could not match (issue #7), and
@@ -239,6 +262,23 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
             markerCount++;
     int clusterWidth = markerCount > 0 ? 16 + (markerCount - 1) * MARKER_STRIDE : 0;
 
+    // The score leads the row, before the star, as a number in Metacritic's colours.
+    bool showScore = _selectedScore >= 0 && !_launchInfoHidden;
+    char scoreDigits[4] = {};
+    int scoreDigitCount = 0;
+    int scoreWidth = 0;
+    if (showScore)
+    {
+        int value = std::min(_selectedScore, 100);
+        if (value >= 100)
+            scoreDigits[scoreDigitCount++] = value / 100;
+        if (value >= 10)
+            scoreDigits[scoreDigitCount++] = (value / 10) % 10;
+        scoreDigits[scoreDigitCount++] = value % 10;
+        scoreWidth = (scoreDigitCount - 1) * SCORE_DIGIT_STRIDE + 7;
+        clusterWidth += scoreWidth + (markerCount > 0 ? SCORE_GAP : 0);
+    }
+
     // Icons sit one pixel down inside the 18 px pill, and on the point itself
     // when bare.
     int iconY = _launchInfoPosition.y + (_launchInfoBare ? 0 : 1);
@@ -257,6 +297,9 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x = chipX + (chipWidth - clusterWidth) / 2;
         DrawChip(graphicsContext, chipX, _launchInfoPosition.y, chipWidth, chipPaletteRow);
     }
+    int scoreX = x;
+    if (showScore)
+        x += scoreWidth + SCORE_GAP;
     int markerX[3] = {};
     for (int i = 0; i < 3; i++)
     {
@@ -266,6 +309,21 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x += MARKER_STRIDE;
     }
     ViewContainer::Draw(graphicsContext);
+    if (showScore)
+    {
+        auto tint = ScoreColor(_selectedScore);
+        u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
+            GradientPalette(edgeOf(tint), tint), iconY, iconY + 16);
+        auto oams = graphicsContext.GetOamManager().AllocOams(scoreDigitCount);
+        for (int i = 0; i < scoreDigitCount; i++)
+        {
+            OamBuilder::OamWithSize<16, 16>(scoreX + i * SCORE_DIGIT_STRIDE, iconY,
+                    (_digitsVramOffset >> 7) + scoreDigits[i])
+                .WithPalette16(paletteRow)
+                .WithPriority(graphicsContext.GetPriority())
+                .Build(oams[i]);
+        }
+    }
     for (int i = 0; i < 3; i++)
     {
         if (!markers[i].show)

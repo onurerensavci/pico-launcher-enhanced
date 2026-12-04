@@ -2,6 +2,7 @@
 #include <string.h>
 #include <algorithm>
 #include "services/gamedata/IGameDataService.h"
+#include "services/scores/ScoreTable.h"
 #include "SdFolder.h"
 
 SdFolder::SdFolder(FileInfo** files, int fileCount)
@@ -76,6 +77,13 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
             }
             switch (sortType)
             {
+                case SdFolderSortType::Score:
+                {
+                    int scoreA = gScoreTable.Find(a->GetFileName());
+                    int scoreB = gScoreTable.Find(b->GetFileName());
+                    result = scoreA != scoreB ? scoreA > scoreB : CompareName(a, b);
+                    break;
+                }
                 case SdFolderSortType::Name:
                 default:
                 {

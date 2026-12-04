@@ -137,6 +137,21 @@ The display settings sheet (gear button in the app bar) has a **Light** row with
 
 Until you pick a level the launcher leaves the firmware's brightness untouched. On an original DS, a DSi, or a 3DS running the launcher from a DSpico, the row is not shown: the original DS has no brightness levels, and the DSi and 3DS set brightness from their own system menu.
 
+## Review scores
+A game can show a review score, such as its Metacritic score, on the top screen: the number leads the row of markers above the game's icon, green from 75, yellow from 50 and red below. The scores come from `/_pico/scores.txt`, read once when the launcher starts; without that file nothing changes.
+
+Each line of the file is the score, a tab and the game's file name, the same name the browser shows; lines starting with `#` are comments:
+
+```
+# score<TAB>file name
+92	Chrono Trigger.nds
+87	Pokemon HeartGold.nds
+```
+
+Games are matched by file name, like the favorites in `gamedata.json`: a renamed game loses its score until the file is updated. Folders never show one.
+
+The third button of **Sorting** in display settings (a star and an arrow) lists games by score, highest first; games without a score follow in name order, and folders stay at the top as with the other sorts. In `settings.json` this is `"romBrowserSortMode": "ScoreDescending"`.
+
 ## Hide empty folders
 The display settings sheet has a folder toggle that hides folders containing no visible games, homebrew or media of their own (banner, BGM and other system files don't count as content). It's off by default; toggling it refreshes the folder you're currently viewing immediately. While it is on, its circle takes the same color as the chosen options below it.
 

@@ -28,6 +28,14 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
                 SdFolderSortType::LastModified, SdFolderSortDirection::Descending, false);
             break;
         }
+        case RomBrowserSortMode::ScoreDescending:
+        {
+            // ascending on purpose: the comparer itself puts high scores first,
+            // so games without a score stay last instead of flipping to the top
+            filterSortParams = SdFolderFilterSortParams(
+                SdFolderSortType::Score, SdFolderSortDirection::Ascending, false);
+            break;
+        }
     }
     filterSortParams.favoritesOnly = romBrowserController->IsFavoritesFilterEnabled();
     filterSortParams.completedFilter = romBrowserController->GetCompletedFilter();

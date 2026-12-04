@@ -17,6 +17,7 @@
 #include "core/mini-printf.h"
 #include "themes/DefaultFontRepository.h"
 #include "Version.h"
+#include "services/scores/ScoreTable.h"
 #include "core/math/RgbMixer.h"
 #include "gui/GraphicsContext.h"
 #include "romBrowser/views/ChipView.h"
@@ -222,6 +223,9 @@ void App::Run()
     _dialogPresenter.InitVram();
 
     LoadTheme();
+
+    // Before the io thread starts and anything sorts or draws: both read it.
+    gScoreTable.Load();
 
     // Made before the vram states are stored, so the texture behind its text is
     // part of what a display mode change restores instead of being dropped by it.

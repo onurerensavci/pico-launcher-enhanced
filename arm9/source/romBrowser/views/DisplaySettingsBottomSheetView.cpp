@@ -8,6 +8,7 @@
 #include "listIcon.h"
 #include "sortNameAscendingIcon.h"
 #include "sortNameDescendingIcon.h"
+#include "sortScoreIcon.h"
 #include "brightness1Icon.h"
 #include "brightness2Icon.h"
 #include "brightness3Icon.h"
@@ -62,7 +63,7 @@ static RomBrowserSortMode sRomBrowserSortModes[4] =
 {
     [0] = RomBrowserSortMode::NameAscending,
     [1] = RomBrowserSortMode::NameDescending,
-    [2] = RomBrowserSortMode::LastModified
+    [2] = RomBrowserSortMode::ScoreDescending
 };
 
 DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
@@ -223,6 +224,7 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
         // sort options
         _sortOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameAscendingIconTiles, sortNameAscendingIconTilesLen));
         _sortOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameDescendingIconTiles, sortNameDescendingIconTilesLen));
+        _sortOptions[2]->SetIconVramOffset(LoadIcon(*objVramManager, sortScoreIconTiles, sortScoreIconTilesLen));
 
         // brightness options (DS Lite backlight levels)
         _brightnessOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, brightness1IconTiles, brightness1IconTilesLen));

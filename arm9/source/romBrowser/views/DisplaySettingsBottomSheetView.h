@@ -46,7 +46,7 @@ private:
     SharedPtr<Label2DView> _brightnessLabel;
 
     std::array<SharedPtr<IconButton2DView>, 4> _layoutOptions;
-    std::array<SharedPtr<IconButton2DView>, /*3*/2> _sortOptions;
+    std::array<SharedPtr<IconButton2DView>, 3> _sortOptions;
     std::array<SharedPtr<IconButton2DView>, 4> _brightnessOptions;
 
     const MaterialColorScheme* _materialColorScheme;

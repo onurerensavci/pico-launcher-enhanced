@@ -711,6 +711,15 @@ void RomBrowserController::HandleNavigateTrigger()
         }
         if (!_cheatRepository)
         {
+            {
+                extern char gBootInfo[];
+                static bool sBootInfoLogged = false;
+                if (!sBootInfoLogged && gBootInfo[0] != 0)
+                {
+                    sBootInfoLogged = true;
+                    LOG_ERROR("%s", gBootInfo);
+                }
+            }
             _cheatRepository = UsrCheatRepositoryFactory().FromUsrCheatDat("/_pico/usrcheat.dat");
             if (!_cheatRepository)
             {

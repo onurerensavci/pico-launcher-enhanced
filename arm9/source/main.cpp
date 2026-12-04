@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core/mini-printf.h"
 #include "core/di.h"
 #include <libtwl/gfx/gfx.h>
 #include <libtwl/ipc/ipcFifoSystem.h>
@@ -150,6 +151,8 @@ static bool shouldMountDsiSd(int argc, char* argv[], bool dldiInitSuccessfull)
     return true;
 }
 
+char gBootInfo[128] = "";
+
 int main(int argc, char* argv[])
 {
     REG_MASTER_BRIGHT = 0x4010;
@@ -204,10 +207,11 @@ int main(int argc, char* argv[])
         if (!hasLauncherPath)
         {
             static const char* const sLauncherPaths[] = { "fat:/_picoboot.nds" };
-            FILINFO info;
+            // on the heap: with the long name it is some 300 bytes
+            auto info = std::make_unique<FILINFO>();
             for (const char* path : sLauncherPaths)
             {
-                if (f_stat(path, &info) == FR_OK)
+                if (f_stat(path, info.get()) == FR_OK)
                 {
                     pload_setLauncherPath(path);
                     hasLauncherPath = true;
@@ -216,13 +220,14 @@ int main(int argc, char* argv[])
             }
         }
 
-        // One line a boot in the log on the card, which is the only place a
-        // console says anything: what the in-game exit hangs on.
+        // What the in-game exit hangs on, kept for the log: writing the log's
+        // file here, this early in the boot, crashed on a DSTT, so the io
+        // thread writes it with its first job (see RomBrowserController).
         extern u8 gDldiStub[];
         char dldiName[41];
         memcpy(dldiName, gDldiStub + 0x10, 40);
         dldiName[40] = 0;
-        LOG_ERROR("Boot: launcher path %s (%s), dldi \"%s\"\n",
+        mini_snprintf(gBootInfo, sizeof(gBootInfo), "Boot: launcher path %s (%s), dldi \"%s\"\n",
             hasLauncherPath ? "known" : "unknown",
             argc >= 1 && argv[0] != nullptr && argv[0][0] != 0 ? "from the kernel" : "looked up",
             dldiName);

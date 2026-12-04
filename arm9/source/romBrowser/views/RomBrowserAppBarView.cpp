@@ -10,6 +10,10 @@
 #include "bannerListIcon.h"
 #include "coverflowIcon.h"
 #include "listIcon.h"
+#include "batteryDot.h"
+#include "sharedMemory.h"
+#include "gui/OamBuilder.h"
+#include "gui/palette/GradientPalette.h"
 #include "gui/IVramManager.h"
 #include "../DisplayMode/RomBrowserDisplayMode.h"
 #include "RomBrowserAppBarView.h"
@@ -50,6 +54,10 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
         dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, settingsIconVramOffset);
+
+        _batteryDotVramOffset = objVramManager->Alloc(batteryDotTilesLen);
+        dma_ntrCopy32(3, batteryDotTiles, objVramManager->GetVramAddress(_batteryDotVramOffset), batteryDotTilesLen);
+        _hasBatteryDot = true;
 
         u32 moreIconVramOffset = objVramManager->Alloc(moreIconTilesLen);
         dma_ntrCopy32(3, moreIconTiles, objVramManager->GetVramAddress(moreIconVramOffset), moreIconTilesLen);
@@ -100,6 +108,45 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         // }
         // _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, displaySettingsIconVramOffset);
     }
+}
+
+// The battery light: a dot next to the menu button, green, yellow or red. A DS
+// or DS Lite only tells whether the battery is low, and a DS Lite whether a
+// charger is in, so there green is fine, yellow is charging and red is low;
+// a DSi gives a level, and the three colours split it (see BatteryState).
+void RomBrowserAppBarView::Draw(GraphicsContext& graphicsContext)
+{
+    ViewContainer::Draw(graphicsContext);
+    u16 state = SHARED_BATTERY;
+    if (!_hasBatteryDot || state == BATTERY_STATE_UNKNOWN || state > BATTERY_STATE_LOW)
+        return;
+    const Rgb<8, 8, 8> color = state == BATTERY_STATE_GOOD ? Rgb<8, 8, 8>(102, 204, 51)
+        : state == BATTERY_STATE_MEDIUM ? Rgb<8, 8, 8>(255, 204, 51)
+        : Rgb<8, 8, 8>(240, 60, 60);
+    const Rgb<8, 8, 8> edge(color.r * 2 / 5, color.g * 2 / 5, color.b * 2 / 5);
+
+    // The sprite is 16x16 with a 10 px dot in its middle. Beside the menu button
+    // in a bar along the top, above it in a bar down the side.
+    auto menu = _appBarView->GetButtonBounds(APP_BAR_BUTTON_MENU);
+    int x, y;
+    if (_appBarView->GetOrientation() == AppBarView::Orientation::Horizontal)
+    {
+        x = menu.GetX() - 14;
+        y = menu.GetY() + menu.GetHeight() / 2 - 8;
+    }
+    else
+    {
+        x = menu.GetX() + menu.GetWidth() / 2 - 8;
+        y = menu.GetY() - 12;
+    }
+    if (!graphicsContext.IsVisible(Rectangle(x, y, 16, 16)))
+        return;
+    u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(GradientPalette(edge, color), y, y + 16);
+    auto oams = graphicsContext.GetOamManager().AllocOams(1);
+    OamBuilder::OamWithSize<16, 16>(x, y, _batteryDotVramOffset >> 7)
+        .WithPalette16(paletteRow)
+        .WithPriority(graphicsContext.GetPriority())
+        .Build(oams[0]);
 }
 
 SharedPtr<View> RomBrowserAppBarView::MoveFocus(const SharedPtr<View>& currentFocus, FocusMoveDirection direction, View* source)

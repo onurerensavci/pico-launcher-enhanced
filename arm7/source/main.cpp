@@ -112,6 +112,41 @@ static void restoreBacklightAfterSleep()
 // On this project the default IRQ mask has it disabled, so BIOS sleep
 // would have no enabled wake source when the lid is opened. Keep a
 // dedicated handler installed and enable the interrupt explicitly.
+/// @brief Whether the DS Lite's register 4 is there, decided once at start.
+static bool sHasPmicPowerSource = false;
+static u8 sBatteryFrames = 0;
+
+/// @brief Puts the battery state in shared memory for the ARM9 (see BatteryState).
+///        On the main thread with the rest of the SPI traffic, once a second.
+static void updateBattery()
+{
+    if (++sBatteryFrames < 60)
+        return;
+    sBatteryFrames = 0;
+    u16 state;
+    if (isDSiMode())
+    {
+        // GBATEK "DSi I2C MCU": bits 0-3 are 0, 1, 3, 7, 11 or 15
+        u8 level = mcu_readReg(MCU_REG_BATT_INFO) & 0xF;
+        state = level >= 0xB ? BATTERY_STATE_GOOD
+            : level >= 0x3 ? BATTERY_STATE_MEDIUM
+            : BATTERY_STATE_LOW;
+    }
+    else if (pmic_isBatteryLow())
+    {
+        state = BATTERY_STATE_LOW;
+    }
+    else if (sHasPmicPowerSource && pmic_isExternalPowerConnected())
+    {
+        state = BATTERY_STATE_MEDIUM;
+    }
+    else
+    {
+        state = BATTERY_STATE_GOOD;
+    }
+    SHARED_BATTERY = state;
+}
+
 static void lidIrq(u32 irqMask)
 {
     (void)irqMask;
@@ -314,6 +349,11 @@ static void initializeArm7()
 
     touch_init();
 
+    // the same test the backlight levels use: the DS Lite's register 4
+    sHasPmicPowerSource = hasPmicBacklightLevels();
+    SHARED_BATTERY = BATTERY_STATE_UNKNOWN;
+    sBatteryFrames = 59; // first reading on the first frame
+
     ipc_setArm7SyncBits(7);
 }
 
@@ -400,6 +440,7 @@ int main()
         }
         SHARED_KEY_XY = keys;
         applyPendingBacklight();
+        updateBattery();
         checkLidSleep();
         updateArm7();
     }

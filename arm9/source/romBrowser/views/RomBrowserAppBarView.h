@@ -12,6 +12,7 @@ class RomBrowserAppBarView : public ViewContainer
 
 public:
     void InitVram(const VramContext& vramContext) override;
+    void Draw(GraphicsContext& graphicsContext) override;
 
     Rectangle GetBounds() const override
     {
@@ -40,6 +41,8 @@ private:
 
     RomBrowserAppBarViewModel* _viewModel;
     SharedPtr<AppBarView> _appBarView;
+    u32 _batteryDotVramOffset = 0;
+    bool _hasBatteryDot = false;
 
     RomBrowserAppBarView(
         RomBrowserAppBarViewModel* viewModel, const RomBrowserDisplayMode& displayMode,

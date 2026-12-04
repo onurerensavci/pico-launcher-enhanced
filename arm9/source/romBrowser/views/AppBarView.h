@@ -51,6 +51,8 @@ public:
 
     constexpr Orientation GetOrientation() const { return _orientation; }
 
+    Rectangle GetButtonBounds(int button) const { return _buttons[button]->GetBounds(); }
+
 protected:
     Orientation _orientation;
     std::unique_ptr<SharedPtr<IconButtonView>[]> _buttons;

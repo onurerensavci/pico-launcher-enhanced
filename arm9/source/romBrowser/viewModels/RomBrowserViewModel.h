@@ -13,6 +13,10 @@ class RomBrowserViewModel
 public:
     RomBrowserViewModel(IRomBrowserController* romBrowserController, const char* initialSelectedFileName = nullptr);
 
+    /// @brief The sort and the filters the browser lists the folder with, the search
+    ///        included.
+    static SdFolderFilterSortParams MakeFilterSortParams(const IRomBrowserController* romBrowserController);
+
     IRomBrowserController* GetRomBrowserController() const { return _romBrowserController; }
     FileInfoManager& GetFileInfoManager() const { return *_fileInfoManager; }
     TaskQueueBase* GetIoTaskQueue() const { return _romBrowserController->GetIoTaskQueue(); }

@@ -30,6 +30,9 @@ public:
     /// @brief When true, folders named "saves" are dropped: with the saves folder setting
     ///        on they hold save files the browser has nothing to show for.
     bool hideSavesFolders = false;
+    /// @brief Letters and digits a name has to hold (see SearchMatch), or nullptr or
+    ///        empty for every name. Folders are kept only when their name matches too.
+    const char* searchQuery = nullptr;
     const IGameDataService* gameDataService = nullptr;
 
     SdFolderFilterSortParams() { }

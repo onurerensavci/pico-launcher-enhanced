@@ -37,6 +37,7 @@
 #include "romBrowser/views/menu/MenuBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
+#include "romBrowser/views/search/SearchBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
@@ -494,6 +495,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideSavePickerTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowSearch:
+        {
+            HandleShowSearchTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideSearch:
+        {
+            HandleHideSearchTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::Navigate:
         {
             HandleNavigateTrigger();
@@ -509,7 +520,8 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             // a filter changed in the menu or a publisher was picked: the
             // browser rebuilds and the sheet goes, in that order (see Update)
             CloseSheetIfLeavingMenu();
-            if (_romBrowserController.GetStateMachine().GetPreviousState() == RomBrowserState::Publishers)
+            if (_romBrowserController.GetStateMachine().GetPreviousState() == RomBrowserState::Publishers
+                || _romBrowserController.GetStateMachine().GetPreviousState() == RomBrowserState::Search)
                 _dialogPresenter.CloseDialog();
             _changeDisplayMode = true;
             break;
@@ -679,6 +691,21 @@ void App::HandleShowSavePickerTrigger()
 }
 
 void App::HandleHideSavePickerTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowSearchTrigger()
+{
+    auto searchViewModel = SharedPtr<SearchViewModel>::MakeShared(&_romBrowserController);
+    auto searchDialog = SearchBottomSheetView::CreateShared(
+        std::move(searchViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(searchDialog));
+}
+
+void App::HandleHideSearchTrigger()
 {
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())

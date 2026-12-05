@@ -3,8 +3,7 @@
 #include "romBrowser/FileType/Nds/NdsFileType.h"
 #include "RomBrowserViewModel.h"
 
-RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserController, const char* initialSelectedFileName)
-    : _romBrowserController(romBrowserController)
+SdFolderFilterSortParams RomBrowserViewModel::MakeFilterSortParams(const IRomBrowserController* romBrowserController)
 {
     SdFolderFilterSortParams filterSortParams;
     switch (romBrowserController->GetRomBrowserDisplaySettings().sortMode)
@@ -42,7 +41,15 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
     filterSortParams.publisher = romBrowserController->GetPublisherFilter();
     filterSortParams.hideEmptyFolders = romBrowserController->GetRomBrowserDisplaySettings().hideEmptyFolders;
     filterSortParams.hideSavesFolders = romBrowserController->GetSaveLocation() == SaveLocation::SavesFolder;
-    filterSortParams.gameDataService = romBrowserController->GetGameDataService();
+    filterSortParams.gameDataService = const_cast<IRomBrowserController*>(romBrowserController)->GetGameDataService();
+    filterSortParams.searchQuery = romBrowserController->GetSearchQuery();
+    return filterSortParams;
+}
+
+RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserController, const char* initialSelectedFileName)
+    : _romBrowserController(romBrowserController)
+{
+    SdFolderFilterSortParams filterSortParams = MakeFilterSortParams(romBrowserController);
     u64 startTick = gTickCounter.GetValue();
     const auto& sdFolder = romBrowserController->GetSdFolder();
     u32 filteredCount;

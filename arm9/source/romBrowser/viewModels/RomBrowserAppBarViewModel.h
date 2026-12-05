@@ -10,7 +10,18 @@ public:
 
     void NavigateUp()
     {
-        _romBrowserController->NavigateUp();
+        _romBrowserController->BackOrClearSearch();
+    }
+
+    void ShowSearch()
+    {
+        _romBrowserController->ShowSearch();
+    }
+
+    /// @brief The search the browser is filtered with, "" for none.
+    const char* GetSearchQuery() const
+    {
+        return _romBrowserController->GetSearchQuery();
     }
 
     void ShowMenu()

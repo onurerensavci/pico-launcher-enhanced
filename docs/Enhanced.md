@@ -11,6 +11,8 @@ These controls are available in the rom browser, on top of the standard ones (se
 | X (hold ~half a second) | Toggle completed for the highlighted game |
 | A on a DS game with extra saves | Pick the save to start (see [Save slots](#save-slots)) |
 | SELECT + A | Launch a random game from the current folder |
+| Search button (app bar, the magnifier) | Find games of the folder by name (see [Search](#search-picos-edition)) |
+| B with a search on | Drop the search and show the whole folder again |
 | START (hold ~half a second) | Save a screenshot of both screens (see [Screenshots](#screenshots)) |
 | Menu button (app bar, the three dots) | Open the menu: recently played, favorites, statistics, delete game, a new save, the game's language and the two filters (see [The menu](#the-menu)) |
 | Light row (display settings) | Set the DS Lite backlight level (4 levels) |
@@ -221,6 +223,20 @@ The sliders button in the display settings (the gear) opens **Screen & options**
 | Game language | the highlighted game's languages | per game |
 
 The clock sits before the battery light in the app bar. With the cover background on, a custom theme's top screen shows the selected game's cover enlarged and toned towards the theme's brightness, painted once the selection settles; a game without a cover brings the theme's picture back.
+
+## Search (PicOs edition)
+
+The magnifier next to the back button opens a keyboard of digits and letters. The count at the right of the title says how many games of the folder hold what you typed, and **Search** shows only those. Names are compared on their letters and digits only, either case, with the extension left out and accented letters taken as plain ones: `HEARTG` finds `Pokemon - HeartGold Version (USA).nds` and `POKEMON` finds `Pokémon`. Folders stay only when their own name matches.
+
+On the keyboard B takes the last letter off and, with nothing typed, closes the sheet; X clears and START searches. While a search is on, the bar shows it after the magnifier, which turns to the theme's accent, and B or the back button drops it and stays on the game you had highlighted. Going to another folder drops it too.
+
+## Sprite limit
+
+A screen shows at most 128 sprites. Drawing past that used to write over the memory before the sprite table, which could take the arm7 down while a theme's music was playing. The sprites past the limit are now left out for that frame instead.
+
+## In-game restart (PicOs edition)
+
+With the PicOs build of Pico Loader, the exit combo held with the opposite direction on the d-pad starts the running game over through its own soft reset: L + Up + Start when the exit is L + Down + Start. It is held for three seconds, like the exit, and works in the games the exit works in.
 
 ## Launcher path on older kernels
 

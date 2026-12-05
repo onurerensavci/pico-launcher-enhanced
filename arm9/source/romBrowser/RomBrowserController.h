@@ -6,6 +6,7 @@
 #include "RomBrowserStateMachine.h"
 #include "core/task/TaskQueue.h"
 #include "IRomBrowserController.h"
+#include "SearchMatch.h"
 #include "CoverRepository.h"
 #include "IconRepository.h"
 #include "BannerRepository.h"
@@ -43,6 +44,12 @@ public:
     CompletedFilter GetCompletedFilter() const override { return _completedFilter; }
     void SetPublisherFilter(int publisher) override;
     int GetPublisherFilter() const override { return _publisherFilter; }
+    void SetSearchQuery(const char* query) override;
+    const char* GetSearchQuery() const override { return _searchQuery; }
+    u32 CountSearchMatches(const char* query) const override;
+    void ShowSearch() override;
+    void HideSearch() override;
+    void BackOrClearSearch() override;
     void ShowOptions() override;
     bool IsOptionsSheet() const override { return _optionsSheet; }
     AppSettings& GetAppSettings() override { return _appSettingsService->GetAppSettings(); }
@@ -150,6 +157,7 @@ private:
     bool _favoritesFilter = false;
     CompletedFilter _completedFilter = CompletedFilter::All;
     int _publisherFilter = -1;
+    char _searchQuery[SearchMatch::kMaxQueryLength + 1] = "";
     bool _bigStepJumpPending = false;
     TCHAR _triggerGameCode[8];
 

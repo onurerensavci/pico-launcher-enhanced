@@ -3,6 +3,7 @@
 #include <algorithm>
 #include "services/gamedata/IGameDataService.h"
 #include "services/scores/ScoreTable.h"
+#include "SearchMatch.h"
 #include "SdFolder.h"
 
 SdFolder::SdFolder(FileInfo** files, int fileCount)
@@ -52,6 +53,12 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
         }
         if (filterSortParams.publisher >= 0 && classification != FileTypeClassification::Folder &&
             gScoreTable.FindPublisher(file->GetFileName()) != filterSortParams.publisher)
+        {
+            continue;
+        }
+        if (filterSortParams.searchQuery && filterSortParams.searchQuery[0] != 0 &&
+            !SearchMatch::Matches(file->GetFileName(),
+                classification == FileTypeClassification::Folder, filterSortParams.searchQuery))
         {
             continue;
         }

@@ -14,3 +14,18 @@ void OamManager::Clear()
     _oamPtr = &_oamTable.objs[128];
     _mtxIdx = 0;
 }
+// Scratch for what doesn't fit, written and never read. Large enough for any single
+// request, as no one view asks for a whole table.
+static gfx_oam_table_t sOverflowTable;
+
+gfx_oam_entry_t* OamManager::GetOverflowOams(u32 count)
+{
+    if (count > 128)
+        count = 128;
+    return &sOverflowTable.objs[128 - count];
+}
+
+gfx_oam_mtx_t* OamManager::GetOverflowMatrices(u32 count)
+{
+    return &sOverflowTable.mtxs[0];
+}

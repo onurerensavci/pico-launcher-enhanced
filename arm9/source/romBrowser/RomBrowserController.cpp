@@ -40,6 +40,8 @@ RomBrowserController::RomBrowserController(
 
 void RomBrowserController::NavigateToPath(const TCHAR* name)
 {
+    // a search is for the folder it was typed in
+    _searchQuery[0] = 0;
     StringUtil::Copy(_navigatePath, name, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
     _stateMachine.Fire(RomBrowserStateTrigger::Navigate);
 }
@@ -280,6 +282,47 @@ void RomBrowserController::SetPublisherFilter(int publisher)
 {
     _publisherFilter = publisher;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
+}
+
+void RomBrowserController::SetSearchQuery(const char* query)
+{
+    StringUtil::Copy(_searchQuery, query ? query : "", sizeof(_searchQuery));
+    _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
+}
+
+u32 RomBrowserController::CountSearchMatches(const char* query) const
+{
+    if (!_sdFolder)
+        return 0;
+    auto filterSortParams = RomBrowserViewModel::MakeFilterSortParams(this);
+    filterSortParams.searchQuery = query;
+    u32 count;
+    auto files = _sdFolder->FilterAndSort(filterSortParams, count);
+    u32 games = 0;
+    for (u32 i = 0; i < count; i++)
+    {
+        if (files[i]->GetFileType()->GetClassification() != FileTypeClassification::Folder)
+            games++;
+    }
+    return games;
+}
+
+void RomBrowserController::ShowSearch()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowSearch);
+}
+
+void RomBrowserController::HideSearch()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideSearch);
+}
+
+void RomBrowserController::BackOrClearSearch()
+{
+    if (_searchQuery[0] != 0)
+        SetSearchQuery("");
+    else
+        NavigateUp();
 }
 
 void RomBrowserController::ShowGameInfo(const FileInfo& fileInfo)
@@ -979,7 +1022,21 @@ void RomBrowserController::BeginLaunch()
 void RomBrowserController::HandleChangeDisplayModeTrigger()
 {
     LOG_DEBUG("RomBrowserStateTrigger::ChangeDisplayMode\n");
-    _romBrowserViewModel = SharedPtr<RomBrowserViewModel>::MakeShared(this);
+    // stay on the highlighted entry when it is still listed, so dropping a search
+    // lands on the game that was found
+    TCHAR selectedName[256] = "";
+    if (_romBrowserViewModel.IsValid())
+    {
+        int selectedItem = _romBrowserViewModel->GetSelectedItem();
+        const auto& fileInfoManager = _romBrowserViewModel->GetFileInfoManager();
+        if (selectedItem >= 0 && (u32)selectedItem < fileInfoManager.GetItemCount())
+        {
+            StringUtil::Copy(selectedName, fileInfoManager.GetItem(selectedItem).GetFileName(),
+                sizeof(selectedName) / sizeof(selectedName[0]));
+        }
+    }
+    _romBrowserViewModel = SharedPtr<RomBrowserViewModel>::MakeShared(this,
+        selectedName[0] != 0 ? selectedName : nullptr);
 }
 
 void RomBrowserController::HandleGotoSettingsScreenTrigger()

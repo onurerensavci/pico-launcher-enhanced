@@ -5,6 +5,7 @@
 #include "../viewModels/RomBrowserAppBarViewModel.h"
 
 class RomBrowserDisplayMode;
+struct MaterialColorScheme;
 class IRomBrowserViewFactory;
 
 class RomBrowserAppBarView : public ViewContainer
@@ -32,6 +33,9 @@ private:
     enum AppBarButton
     {
         APP_BAR_BUTTON_BACK = 0,
+        // next to back, at the start of the bar: it filters the folder, and the
+        // search it holds is written after it
+        APP_BAR_BUTTON_SEARCH,
 
         // Recents, the favorites and completed filters, delete and the panels
         // that sat behind long presses are all written out in the menu this
@@ -46,6 +50,10 @@ private:
     u32 _batteryDotVramOffset = 0;
     bool _hasBatteryDot = false;
     SharedPtr<Label2DView> _clockLabel;
+    /// @brief The search the browser is filtered with, after the search button in a bar
+    ///        along the top; a bar down the side has no room, and only tints the button.
+    SharedPtr<Label2DView> _searchLabel;
+    const MaterialColorScheme* _materialColorScheme;
     u32 _clockFrames = 0;
     u32 _clockMode = 0xFF;
     u32 _clockStamp = 0xFFFE;

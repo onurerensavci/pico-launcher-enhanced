@@ -5,6 +5,7 @@
 #include "backIcon.h"
 #include "settingsIcon.h"
 #include "moreIcon.h"
+#include "searchIcon.h"
 #include "hGridIcon.h"
 #include "vGridIcon.h"
 #include "bannerListIcon.h"
@@ -22,6 +23,7 @@
 #include "services/options/LiveOptions.h"
 #include "core/mini-printf.h"
 #include "sharedMemory.h"
+#include "../SearchMatch.h"
 #include "RomBrowserAppBarView.h"
 
 RomBrowserAppBarView::RomBrowserAppBarView(
@@ -29,7 +31,8 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     const IRomBrowserViewFactory* romBrowserViewFactory)
     : _viewModel(viewModel)
 {
-    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 2);
+    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 2, 2);
+    _materialColorScheme = romBrowserViewFactory->GetMaterialColorScheme();
     AddChildTail(_appBarView.GetPointer());
 
     // The clock: white on a custom theme's dark band, the surface's own text
@@ -49,9 +52,32 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     }
     AddChildTail(_clockLabel.GetPointer());
 
+    _searchLabel = Label2DView::CreateShared(96, 16, SearchMatch::kMaxQueryLength + 2,
+        romBrowserViewFactory->GetFontRepository()->GetFont(FontType::Medium10));
+    _searchLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    if (romBrowserViewFactory->HasAppBarScrim())
+        _searchLabel->SetBackgroundColor(Rgb<8, 8, 8>(40, 40, 40));
+    else
+        _searchLabel->SetBackgroundColor(scheme->GetColor(md::sys::color::inverseOnSurface));
+    _searchLabel->SetForegroundColor(scheme->primary);
+    const char* query = _viewModel->GetSearchQuery();
+    if (query[0] != 0 && _appBarView->GetOrientation() == AppBarView::Orientation::Horizontal)
+    {
+        char text[SearchMatch::kMaxQueryLength + 3];
+        mini_snprintf(text, sizeof(text), "\"%s\"", query);
+        _searchLabel->SetText(text);
+        AddChildTail(_searchLabel.GetPointer());
+    }
+    if (query[0] != 0)
+        _appBarView->SetButtonIconColorOverride(APP_BAR_BUTTON_SEARCH, scheme->primary);
+
     _appBarView->SetButtonAction(APP_BAR_BUTTON_BACK, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->NavigateUp();
+    }, _viewModel);
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_SEARCH, [] (IconButtonView* sender, void* arg)
+    {
+        ((RomBrowserAppBarViewModel*)arg)->ShowSearch();
     }, _viewModel);
     _appBarView->SetButtonAction(APP_BAR_BUTTON_MENU, [] (IconButtonView* sender, void* arg)
     {
@@ -81,6 +107,10 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         _batteryDotVramOffset = objVramManager->Alloc(batteryDotTilesLen);
         dma_ntrCopy32(3, batteryDotTiles, objVramManager->GetVramAddress(_batteryDotVramOffset), batteryDotTilesLen);
         _hasBatteryDot = true;
+
+        u32 searchIconVramOffset = objVramManager->Alloc(searchIconTilesLen);
+        dma_ntrCopy32(3, searchIconTiles, objVramManager->GetVramAddress(searchIconVramOffset), searchIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_SEARCH, searchIconVramOffset);
 
         u32 moreIconVramOffset = objVramManager->Alloc(moreIconTilesLen);
         dma_ntrCopy32(3, moreIconTiles, objVramManager->GetVramAddress(moreIconVramOffset), moreIconTilesLen);
@@ -153,6 +183,9 @@ void RomBrowserAppBarView::Update()
         _clockLabel->SetHorizontalAlignment(Alignment::Center);
         _clockLabel->SetPosition(menu.GetX(), menu.GetY() - 18 - 4 - 12);
     }
+
+    auto search = _appBarView->GetButtonBounds(APP_BAR_BUTTON_SEARCH);
+    _searchLabel->SetPosition(search.GetX() + search.GetWidth() + 2, search.GetY() + 9);
 
     u32 mode = gLiveOptions.clock;
     if (mode != _clockMode || ++_clockFrames >= 60)

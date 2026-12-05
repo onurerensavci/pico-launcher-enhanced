@@ -59,6 +59,18 @@ public:
     ///        rebuilds the browser's list, which from the publisher list closes it too.
     virtual void SetPublisherFilter(int publisher) = 0;
     virtual int GetPublisherFilter() const = 0;
+    /// @brief Keeps only the entries whose name holds query (see SearchMatch), "" for
+    ///        all, and rebuilds the browser's list, which from the search sheet closes it.
+    ///        Going to another folder drops the search.
+    virtual void SetSearchQuery(const char* query) = 0;
+    /// @brief The search the browser is filtered with, "" for none.
+    virtual const char* GetSearchQuery() const = 0;
+    /// @brief How many games of the folder the browser would show with query.
+    virtual u32 CountSearchMatches(const char* query) const = 0;
+    virtual void ShowSearch() = 0;
+    virtual void HideSearch() = 0;
+    /// @brief B and the back button: drop the search when there is one, else go up.
+    virtual void BackOrClearSearch() = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;

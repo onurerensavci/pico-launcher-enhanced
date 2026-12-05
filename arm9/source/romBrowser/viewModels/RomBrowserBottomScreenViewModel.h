@@ -28,6 +28,7 @@ public:
             || state == RomBrowserState::About
             || state == RomBrowserState::Publishers
             || state == RomBrowserState::SavePicker
+            || state == RomBrowserState::Search
             || state == RomBrowserState::Launching
             || state == RomBrowserState::GoingToSettingsScreen;
     }
@@ -44,7 +45,7 @@ public:
 
     void NavigateUp()
     {
-        _romBrowserController->NavigateUp();
+        _romBrowserController->BackOrClearSearch();
     }
 
     void LaunchRandomGame()

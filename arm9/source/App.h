@@ -171,6 +171,8 @@ private:
     bool _dimmed = false;
     void HandleShowPublishersTrigger();
     void HandleHidePublishersTrigger();
+    void HandleShowSearchTrigger();
+    void HandleHideSearchTrigger();
     void HandleShowSavePickerTrigger();
     void HandleHideSavePickerTrigger();
     void CloseSheetIfLeavingMenu();

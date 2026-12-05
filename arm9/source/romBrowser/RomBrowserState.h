@@ -16,5 +16,6 @@ enum class RomBrowserState
     Menu,
     About,
     Publishers,
-    SavePicker
+    SavePicker,
+    Search
 };

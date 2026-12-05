@@ -1,6 +1,6 @@
-# Pico Launcher Enhanced — PicoTools edition
+# Pico Launcher Enhanced — PicOs edition
 
-> **This fork** adds [review scores and a publisher filter](docs/Enhanced.md#review-scores) to rasalopa's Pico Launcher Enhanced: the Metascore of the highlighted game on the top screen, a sort by score, and **Menu → Publisher**, a list of the publishers on your card that filters the browser to one of them. Both read `_pico/scores.txt`, which [PicoTools](https://github.com/onurerensavci/PicoTools) writes for your card. PicoTools also installs and updates this launcher for you. Releases: [here](https://github.com/onurerensavci/pico-launcher-enhanced/releases). Everything else below is rasalopa's original readme.
+> **This fork** adds [review scores and a publisher filter](docs/Enhanced.md#review-scores) to rasalopa's Pico Launcher Enhanced: the Metascore of the highlighted game on the top screen, a sort by score, and **Menu → Publisher**, a list of the publishers on your card that filters the browser to one of them. Both read `_pico/scores.txt`, which [PicOs](https://github.com/onurerensavci/PicOs) writes for your card. PicOs also installs and updates this launcher for you. Releases: [here](https://github.com/onurerensavci/pico-launcher-enhanced/releases). Everything else below is rasalopa's original readme.
 
 
 [![Latest release](https://img.shields.io/github/v/release/rasalopa/pico-launcher-enhanced?display_name=tag&sort=semver&label=release)](../../releases/latest)

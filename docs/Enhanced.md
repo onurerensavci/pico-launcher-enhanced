@@ -156,7 +156,7 @@ The third button of **Sorting** in display settings (a star and an arrow) lists 
 A small dot next to the menu button shows the battery. A DS or DS Lite only tells whether the battery is low, and a DS Lite whether a charger is plugged in, so there the dot is green while the battery is fine, yellow while charging and red once it is low (when the power LED turns red). On a DSi, or a 3DS running the launcher in DSi mode, the console reports a level: green from three quarters, yellow from a quarter, red below. The dot sits left of the menu button when the app bar runs along the top and above it when the bar runs down the side.
 
 ## Top screen colour fix
-Older DS Lites often have a top screen that has turned yellow. `"topScreenColorFix"` in `settings.json` shifts every colour the launcher shows on the top screen towards blue to make up for it: `0` is off (the default), `1` light, `2` medium, `3` strong. It takes a little red and green away as well, so whites stay white. Only the launcher's top screen changes, not the bottom screen or games. PicoTools sets it from its Launcher page.
+Older DS Lites often have a top screen that has turned yellow. `"topScreenColorFix"` in `settings.json` shifts every colour the launcher shows on the top screen towards blue to make up for it: `0` is off (the default), `1` light, `2` medium, `3` strong. It takes a little red and green away as well, so whites stay white. Only the launcher's top screen changes, not the bottom screen or games. PicOs sets it from its Launcher page.
 
 ## Publisher filter
 A third, optional column of `/_pico/scores.txt` names each game's publisher. A game that has a publisher but no score gets `-` in place of the score:
@@ -207,7 +207,7 @@ Earlier versions identified a game by its internal game code instead, which made
 
 The file format is documented in [GameData.md](GameData.md) for anyone writing external tools.
 
-## Options (PicoTools edition)
+## Options (PicOs edition)
 
 The sliders button in the display settings (the gear) opens **Screen & options**. A or a tap moves a row to its next value; it applies at once and is saved when the sheet closes.
 
@@ -226,6 +226,6 @@ The clock sits before the battery light in the app bar. With the cover backgroun
 
 The original R4, the DSTT and their clones start the launcher without its path, which left Pico Loader with nothing to return to and the in-game exit out of every game. The launcher now falls back to `fat:/_picoboot.nds`, and writes one line a boot to `/_pico/launcher.log` with the state of the path and the DLDI driver's name.
 
-## Themes (PicoTools edition)
+## Themes (PicOs edition)
 
 Skull Night, Synth Grid and Mint Paper are drawn by `tools/themes/make_themes.py`.

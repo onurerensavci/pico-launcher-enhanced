@@ -88,7 +88,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     _upstreamBy = AddLabel(fontRepository, FontType::Medium7_5, COLUMN_WIDTH, 24, "LNH team", Alignment::Center);
     _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, "Enhanced", Alignment::Center);
     _forkBy = AddLabel(fontRepository, FontType::Medium7_5, COLUMN_WIDTH, 24, "rasalopa", Alignment::Center);
-    _editionName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, "PicoTools", Alignment::Center);
+    _editionName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, "PicOs", Alignment::Center);
     _editionBy = AddLabel(fontRepository, FontType::Medium7_5, COLUMN_WIDTH, 24, "", Alignment::Center);
     _editionBy->SetText(u"Onur Eren Savcı");
 

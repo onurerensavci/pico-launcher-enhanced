@@ -217,7 +217,7 @@ The sliders button in the display settings (the gear) opens **Screen & options**
 | --- | --- | --- |
 | Brightness | 1 to 4 (DS Lite) | `backlightLevel` |
 | Dim when idle | Off, 15 s, 30 s, 1 min, 2 min (DS Lite) | `autoDim` 0-4 |
-| Top screen colour | Off, Cooler 1-3, applied on the next start | `topScreenColorFix` 0-3 |
+| Top screen colour | Off, Cooler 1-3, applied at once | `topScreenColorFix` 0-3 |
 | Clock | Off, 24 hour, 12 hour | `clock` 0-2 |
 | Cover as background | Off, On (custom themes) | `coverBackground` |
 | Game language | the highlighted game's languages | per game |

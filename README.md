@@ -1,10 +1,36 @@
 # Pico Launcher Enhanced — PicOs edition
 
-> **This fork** adds [review scores and a publisher filter](docs/Enhanced.md#review-scores) to rasalopa's Pico Launcher Enhanced: the Metascore of the highlighted game on the top screen, a sort by score, and **Menu → Publisher**, a list of the publishers on your card that filters the browser to one of them. Both read `_pico/scores.txt`, which [PicOs](https://github.com/onurerensavci/PicOs) writes for your card. PicOs also installs and updates this launcher for you. Releases: [here](https://github.com/onurerensavci/pico-launcher-enhanced/releases). Everything else below is rasalopa's original readme.
+This is the **PicOs edition** of [rasalopa's Pico Launcher Enhanced](https://github.com/rasalopa/pico-launcher-enhanced), which is itself a fork of [Pico Launcher](https://github.com/LNH-team/pico-launcher) by the LNH team. It keeps everything both of them do and adds the features below. It is made to go with [PicOs](https://github.com/onurerensavci/PicOs), the desktop app that installs and updates this launcher on your card and writes the review scores and publishers it reads. Releases are [here](https://github.com/onurerensavci/pico-launcher-enhanced/releases).
 
+[![Latest release](https://img.shields.io/github/v/release/onurerensavci/pico-launcher-enhanced?display_name=tag&label=release)](https://github.com/onurerensavci/pico-launcher-enhanced/releases/latest)
 
-[![Latest release](https://img.shields.io/github/v/release/rasalopa/pico-launcher-enhanced?display_name=tag&sort=semver&label=release)](../../releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/rasalopa/pico-launcher-enhanced/total?label=downloads)](../../releases)
+## What this edition adds
+
+| Feature | Pico Launcher | Enhanced | PicOs edition |
+| --- | :---: | :---: | :---: |
+| [Metacritic score](docs/Enhanced.md#review-scores) of the highlighted game on the top screen, coloured green, yellow or red | — | — | ✓ |
+| [Sort by score](docs/Enhanced.md#review-scores), highest first | — | — | ✓ |
+| [Publisher filter](docs/Enhanced.md#publisher-filter): Menu → Publisher lists the publishers on your card | — | — | ✓ |
+| [Search by name](docs/Enhanced.md#search-picos-edition) with an on-screen keyboard and a live match count | — | — | ✓ |
+| [Clock](docs/Enhanced.md#options-picos-edition) in the app bar, 24 or 12 hour | — | — | ✓ |
+| [Battery light](docs/Enhanced.md#battery-light) next to the menu button | — | — | ✓ |
+| [Dim when idle](docs/Enhanced.md#options-picos-edition) (DS Lite backlight) | — | — | ✓ |
+| [Top screen colour fix](docs/Enhanced.md#top-screen-colour-fix) for yellowed DS Lite panels, applied at once | — | — | ✓ |
+| [Cover as background](docs/Enhanced.md#options-picos-edition): the selected game's cover behind a custom theme's top screen | — | — | ✓ |
+| [Screen & options sheet](docs/Enhanced.md#options-picos-edition) behind the display settings | — | — | ✓ |
+| [Three themes of its own](docs/Enhanced.md#themes-picos-edition): Skull Night, Synth Grid, Mint Paper | — | — | ✓ |
+| [In-game exit on the original R4, the DSTT and their clones](docs/Enhanced.md#launcher-path-on-older-kernels), whose kernels don't pass the launcher's path | — | — | ✓ |
+| [Restart the running game](docs/Enhanced.md#in-game-restart-picos-edition) with the exit combo held the other way (PicOs build of Pico Loader, in testing) | — | — | ✓ |
+| Fix: [no memory overwrite past 128 sprites](docs/Enhanced.md#sprite-limit), which could crash the launcher while a theme played music | — | — | ✓ |
+| Installed, updated and backed up by the PicOs desktop app | — | — | ✓ |
+| Favorites, completed games and their filters, recently played, statistics, play time, deletion, save slots, screenshots, the in-game exit | — | ✓ | ✓ |
+| Display modes, custom icons, banners and covers, themes, cheats, file associations | ✓ | ✓ | ✓ |
+
+Everything below is rasalopa's original readme.
+
+---
+
+[![Enhanced release](https://img.shields.io/github/v/release/rasalopa/pico-launcher-enhanced?display_name=tag&sort=semver&label=Enhanced)](https://github.com/rasalopa/pico-launcher-enhanced/releases/latest)
 [![License](https://img.shields.io/github/license/rasalopa/pico-launcher-enhanced)](LICENSE.txt)
 
 A feature fork of [Pico Launcher](https://github.com/LNH-team/pico-launcher) by the LNH team, adding library features inspired by modern consoles, like favorites, play stats and recently played, while staying fully compatible with stock SD cards. It is a drop-in `_picoboot.nds` replacement, and all upstream features remain intact.

@@ -37,7 +37,7 @@ protected:
     void Close() override;
 
 private:
-    static constexpr int VISIBLE_COMMANDS = 3;
+    static constexpr int VISIBLE_COMMANDS = 4;
 
     SharedPtr<AboutViewModel> _viewModel;
     const MaterialColorScheme* _materialColorScheme;

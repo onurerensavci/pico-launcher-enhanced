@@ -147,6 +147,25 @@ static void updateBattery()
     SHARED_BATTERY = state;
 }
 
+static u8 sClockFrames = 0;
+
+/// @brief Puts the time of day in shared memory for the clock (see SHARED_CLOCK),
+///        twice a second. With interrupts off, so a read the RTC's IPC service
+///        makes from its interrupt can't land in the middle of this one.
+static void updateClock()
+{
+    if (++sClockFrames < 30)
+        return;
+    sClockFrames = 0;
+    rtc_datetime_t dateTime;
+    u32 irqs = rtos_disableIrqs();
+    rtc_readDateTime(&dateTime);
+    rtos_restoreIrqs(irqs);
+    // a clock that was never set reads all zero
+    SHARED_CLOCK = dateTime.date.monthDay == 0 ? 0
+        : SHARED_CLOCK_VALID | ((dateTime.time.hour & 0x3F) << 8) | (dateTime.time.minute & 0x7F);
+}
+
 static void lidIrq(u32 irqMask)
 {
     (void)irqMask;
@@ -441,6 +460,7 @@ int main()
         SHARED_KEY_XY = keys;
         applyPendingBacklight();
         updateBattery();
+        updateClock();
         checkLidSleep();
         updateArm7();
     }

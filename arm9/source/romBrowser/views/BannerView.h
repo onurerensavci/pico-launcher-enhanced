@@ -41,6 +41,18 @@ public:
     ///        out of the marker row.
     bool ShowsScore() const { return _scoreLabel.GetPointer() != nullptr; }
 
+    /// @brief Room to keep free after the score for what the top screen puts there,
+    ///        the markers; a name too long for both scrolls in the rest.
+    void SetTrailingWidth(int width) { _trailingWidth = width; }
+
+    /// @brief Where what follows the score starts: just past "(92)", or past the
+    ///        last line's text for a game without a score. False when no line has text.
+    bool GetTrailingPosition(Point& position) const
+    {
+        position = _trailingPosition;
+        return _hasTrailingPosition;
+    }
+
     void UploadIconGraphics() const
     {
         if (_icon)
@@ -56,6 +68,9 @@ protected:
     u32 _lines = 3;
     SharedPtr<Label2DView> _scoreLabel;
     int _score = -1;
+    int _trailingWidth = 0;
+    Point _trailingPosition;
+    bool _hasTrailingPosition = false;
 
     /// @brief Banners that show the score call this from their constructor.
     void CreateScoreLabel(const nft2_header_t* font);

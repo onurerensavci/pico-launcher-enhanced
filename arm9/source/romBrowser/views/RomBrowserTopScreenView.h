@@ -58,6 +58,7 @@ private:
     bool _selectedFavorite = false;
     bool _selectedCompleted = false;
     bool _selectedStarred = false;
+    u32 _colorFixGeneration = 0;
     bool _launchInfoCentered = false;
     bool _launchInfoBare = false;
     // The most launched game's file name, refreshed when the game data changes.

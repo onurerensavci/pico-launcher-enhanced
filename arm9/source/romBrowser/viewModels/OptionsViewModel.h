@@ -14,7 +14,6 @@ class OptionsViewModel : public PublishersViewModel
 public:
     explicit OptionsViewModel(IRomBrowserController* romBrowserController)
         : PublishersViewModel(romBrowserController)
-        , _bootColorFix(gTopScreenColorFix.GetLevel())
     {
         if (romBrowserController->HasBacklightLevels())
         {
@@ -80,9 +79,7 @@ public:
                 break;
             }
             case Item::TopColor:
-                // the theme's picture is only run through the fix when it loads
-                mini_snprintf(text, length, settings.topScreenColorFix == _bootColorFix ? "%s" : "%s, on restart",
-                    kLevels[settings.topScreenColorFix]);
+                mini_snprintf(text, length, "%s", kLevels[settings.topScreenColorFix]);
                 break;
             case Item::Clock:
                 mini_snprintf(text, length, "%s", kClock[settings.clock]);
@@ -115,6 +112,8 @@ public:
                 break;
             case Item::TopColor:
                 settings.topScreenColorFix = (settings.topScreenColorFix + 1) & 3;
+                // applies at once: the app and the top screen watch the fix's generation
+                gTopScreenColorFix.SetLevel(settings.topScreenColorFix);
                 break;
             case Item::Clock:
                 settings.clock = settings.clock >= 2 ? 0 : settings.clock + 1;
@@ -145,7 +144,6 @@ private:
 
     Item _items[6];
     u32 _itemCount = 0;
-    u32 _bootColorFix;
     u32 _gameLanguageMask = 0;
     PicoLoaderGameLanguage _gameLanguage = PLOAD_GAME_LANGUAGE_AUTO;
 };

@@ -46,6 +46,7 @@ void BannerView::PlaceScore(Label2DView* const lines[3], const Rgb<8, 8, 8>& bac
         if (i != last)
             lines[i]->SetVisibleWidth(lines[i]->GetFullWidth());
     }
+    _hasTrailingPosition = false;
     if (last < 0)
     {
         // off screen until a line has text: the label can't hide itself
@@ -60,25 +61,28 @@ void BannerView::PlaceScore(Label2DView* const lines[3], const Rgb<8, 8, 8>& bac
     const auto bounds = line->GetBounds();
     int fullWidth = line->GetFullWidth();
     int textWidth = line->GetStringWidth();
-    if (_score < 0)
-    {
-        line->SetVisibleWidth(fullWidth);
-        _scoreLabel->SetPosition(0, 200);
-        return;
-    }
-    // "(92)" stays put at the end of the line, and a name too long to fit beside
-    // it scrolls in the room left of it.
-    int scoreWidth = _scoreLabel->GetStringWidth() > 0 ? (int)_scoreLabel->GetStringWidth() : 24;
+    // "(92)", and the markers after it, stay put at the end of the line, and a
+    // name too long to fit beside them scrolls in the room left of them.
+    int scoreWidth = _score < 0 ? 0
+        : _scoreLabel->GetStringWidth() > 0 ? (int)_scoreLabel->GetStringWidth() : 24;
+    int tail = (_score < 0 ? 0 : SCORE_GAP + scoreWidth) + _trailingWidth;
     int x;
-    if (textWidth + SCORE_GAP + scoreWidth <= fullWidth)
+    if (textWidth + tail <= fullWidth)
     {
         line->SetVisibleWidth(fullWidth);
-        x = bounds.GetX() + textWidth + SCORE_GAP;
+        x = bounds.GetX() + textWidth + (_score < 0 ? 0 : SCORE_GAP);
     }
     else
     {
-        line->SetVisibleWidth(std::max(fullWidth - SCORE_GAP - scoreWidth, 16));
-        x = bounds.GetX() + fullWidth - scoreWidth;
+        line->SetVisibleWidth(std::max(fullWidth - tail, 16));
+        x = bounds.GetX() + fullWidth - tail + (_score < 0 ? 0 : SCORE_GAP);
+    }
+    _trailingPosition = Point(x + scoreWidth, bounds.GetY());
+    _hasTrailingPosition = true;
+    if (_score < 0)
+    {
+        _scoreLabel->SetPosition(0, 200);
+        return;
     }
     _scoreLabel->SetPosition(x, bounds.GetY());
     _scoreLabel->SetBackgroundColor(background);

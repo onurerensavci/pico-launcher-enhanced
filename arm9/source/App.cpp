@@ -233,6 +233,7 @@ void App::Run()
     gLiveOptions.autoDim = _appSettingsService.GetAppSettings().autoDim;
     gLiveOptions.coverBackground = _appSettingsService.GetAppSettings().coverBackground;
     LoadTheme();
+    _colorFixGeneration = gTopScreenColorFix.GetGeneration();
 
     // Before the io thread starts and anything sorts or draws: both read it.
     gScoreTable.Load();
@@ -782,6 +783,16 @@ void App::Update()
     // Copying the captured frame out of vram is far too long for vblank, so it
     // happens here, in the visible period.
     _screenshot.Update();
+
+    // The top screen's colour fix changed in the options: the theme's top picture
+    // and the sprite palettes go through it again, now. Read from the card here,
+    // on the main thread, which FatFs allows (FF_FS_REENTRANT).
+    if (gTopScreenColorFix.GetGeneration() != _colorFixGeneration)
+    {
+        _colorFixGeneration = gTopScreenColorFix.GetGeneration();
+        _subObjPltt.SetTopScreen(gTopScreenColorFix.IsOn());
+        _topBackground->LoadResources(*_theme, _subVramContext);
+    }
 
     gCoverBackground.Step();
     UpdateAutoDim();

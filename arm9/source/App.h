@@ -167,6 +167,7 @@ private:
     void HandleHideAboutTrigger();
     void UpdateAutoDim();
     u32 _idleFrames = 0;
+    u32 _colorFixGeneration = 0;
     bool _dimmed = false;
     void HandleShowPublishersTrigger();
     void HandleHidePublishersTrigger();

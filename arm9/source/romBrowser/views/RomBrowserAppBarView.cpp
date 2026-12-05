@@ -21,7 +21,7 @@
 #include "themes/IFontRepository.h"
 #include "services/options/LiveOptions.h"
 #include "core/mini-printf.h"
-#include "rtcIpc.h"
+#include "sharedMemory.h"
 #include "RomBrowserAppBarView.h"
 
 RomBrowserAppBarView::RomBrowserAppBarView(
@@ -139,7 +139,7 @@ static u32 fromBcd(u32 value)
 }
 
 // The clock sits before the battery light: left of it in a bar along the top,
-// above it in a bar down the side. Read once a second, which is one ipc call.
+// above it in a bar down the side. The ARM7 keeps the time in shared memory.
 void RomBrowserAppBarView::Update()
 {
     auto menu = _appBarView->GetButtonBounds(APP_BAR_BUTTON_MENU);
@@ -163,12 +163,10 @@ void RomBrowserAppBarView::Update()
         u32 stamp = 0xFFFF;
         if (mode != 0)
         {
-            rtc_datetime_t dateTime;
-            rtc_readDateTime(&dateTime);
-            u32 hour = fromBcd(dateTime.time.hour & 0x3F);
-            u32 minute = fromBcd(dateTime.time.minute & 0x7F);
-            // a clock that was never set, or an emulator without one, reads all zero
-            if (hour < 24 && minute < 60 && dateTime.date.monthDay != 0)
+            u32 clock = SHARED_CLOCK;
+            u32 hour = fromBcd(SHARED_CLOCK_HOUR(clock));
+            u32 minute = fromBcd(SHARED_CLOCK_MINUTE(clock));
+            if ((clock & SHARED_CLOCK_VALID) && hour < 24 && minute < 60)
             {
                 stamp = hour * 60 + minute;
                 if (mode == 2)

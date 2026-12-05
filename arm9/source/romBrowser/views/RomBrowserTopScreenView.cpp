@@ -110,6 +110,25 @@ void RomBrowserTopScreenView::InitVram(const VramContext& vramContext)
 
 void RomBrowserTopScreenView::Update()
 {
+    // the colour fix changed: the cover's palette and its background go through it again
+    if (gTopScreenColorFix.GetGeneration() != _colorFixGeneration)
+    {
+        _colorFixGeneration = gTopScreenColorFix.GetGeneration();
+        _coverGraphicsUploaded = false;
+        if (_selectedFileCover.IsValid())
+            gCoverBackground.SetCover(
+                _selectedFileCover->IsActualCover() ? _selectedFileCover->GetBitmap() : nullptr,
+                _selectedFileCover->GetPalette());
+    }
+
+    // The markers follow the score on the banner's line, so the banner keeps
+    // room for them (it places its lines in the Update below).
+    if (_fileInfoView->ShowsScore())
+    {
+        int count = (_selectedStarred ? 1 : 0) + (_selectedFavorite ? 1 : 0) + (_selectedCompleted ? 1 : 0);
+        _fileInfoView->SetTrailingWidth(_launchInfoHidden || count == 0 ? 0
+            : SCORE_GAP + 13 + (count - 1) * MARKER_STRIDE);
+    }
     int selectedItem = _viewModel->GetSelectedItem();
     if (selectedItem != _lastSelectedItem && selectedItem >= 0)
     {
@@ -236,9 +255,16 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
     // pill's own colour and the outline vanishes into it; bare over the theme's
     // art it is a dark shade of the marker's colour, the way the star's is,
     // and it reads as a drawn edge on any background.
+    // With the score on the banner, the markers go right after it on the same
+    // line, bare, star first; the theme's place for the row is for the score
+    // drawn as sprites when the banner has none of its own.
+    Point trailing;
+    bool afterScore = _fileInfoView->ShowsScore() && !_launchInfoHidden
+        && _fileInfoView->GetTrailingPosition(trailing);
+    bool bare = _launchInfoBare || afterScore;
     auto edgeOf = [&](const Rgb<8, 8, 8>& tint)
     {
-        if (!_launchInfoBare)
+        if (!bare)
             return _materialColorScheme->surfaceBright;
         return Rgb<8, 8, 8>(tint.r * 2 / 5, tint.g * 2 / 5, tint.b * 2 / 5);
     };
@@ -248,7 +274,7 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
     const Marker check = { _selectedCompleted && !_launchInfoHidden, _checkVramOffset,
         edgeOf(kCompletedGreen), kCompletedGreen };
     Marker markers[3] = { star, check, heart };
-    if (_launchInfoCentered)
+    if (_launchInfoCentered || afterScore)
     {
         markers[1] = heart;
         markers[2] = check;
@@ -284,7 +310,13 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
     // Centred: the row's middle stays on the point whether one marker shows
     // or three. Otherwise the pill below decides where the row starts.
     int x = _launchInfoCentered ? _launchInfoPosition.x - clusterWidth / 2 : _launchInfoPosition.x;
-    if (clusterWidth > 0 && !_launchInfoBare)
+    if (afterScore)
+    {
+        // the 12 px shapes sit two pixels into their 16 px sprites
+        x = trailing.x + SCORE_GAP - 2;
+        iconY = trailing.y + 1;
+    }
+    else if (clusterWidth > 0 && !_launchInfoBare)
     {
         // On a pill whose right edge sits at the themed x, content centred with
         // 6px padding, growing to the left.

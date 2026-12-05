@@ -16,52 +16,53 @@
 #include "AboutBottomSheetView.h"
 
 // Placed from the sheet's top edge, which rests at y 32 once the sheet is
-// open. No title: the two columns say what the sheet is.
-// Three makers side by side: the launcher, the fork and this edition. A
-// label is 96 wide and centred on its third of the sheet, so the outer two
-// hang a few pixels over the edge, where they are empty.
-#define COLUMN_WIDTH        96
-#define LEFT_X              -5
-#define RIGHT_X             80
-#define THIRD_X             165
-
-// This edition's mark, a pixel skull drawn in the text colour like the chip.
-#define SKULL_ART           32
-#define SKULL_X             (THIRD_X + (COLUMN_WIDTH - SKULL_ART) / 2)
+// open. Three makers side by side in equal thirds, the launcher, the fork and
+// this edition: a picture each with their bottoms on one line, the name, and
+// who made it in the small face.
+#define COLUMN_WIDTH        84
+#define LEFT_X              2
+#define RIGHT_X             86
+#define THIRD_X             170
+#define ART_BOTTOM          40
 
 // The chip logo is the boot splash's own, its 40 px of art brought to 32.
 #define LOGO_ART            32
 #define LOGO_X              (LEFT_X + (COLUMN_WIDTH - LOGO_ART) / 2)
-#define LOGO_Y              10
+#define LOGO_Y              (ART_BOTTOM - LOGO_ART)
 
 // The maker's avatar, head and collar from a pixel portrait at its own grid,
-// 20 by 24 centred on a 32 by 64 sprite, its own colours, its bottom on the
-// same line as the chip's lowest pins.
+// 20 by 24 centred on a 32 by 64 sprite, its own colours.
 #define AVATAR_WIDTH        32
 #define AVATAR_SPRITE       64
 #define AVATAR_ART          24
 #define AVATAR_X            (RIGHT_X + (COLUMN_WIDTH - AVATAR_WIDTH) / 2)
-#define AVATAR_Y            (LOGO_Y + LOGO_ART - AVATAR_ART)
+#define AVATAR_Y            (ART_BOTTOM - AVATAR_ART)
 
-#define NAME_Y              46
-#define BY_Y                58
+// This edition's mark, a 12 px pixel skull doubled, at the bottom of its 32 px
+// sprite and as tall as the avatar, in the chip's colour.
+#define SKULL_ART           32
+#define SKULL_X             (THIRD_X + (COLUMN_WIDTH - SKULL_ART) / 2)
+#define SKULL_Y             (ART_BOTTOM - SKULL_ART)
+
+#define NAME_Y              43
+#define BY_Y                57
 
 // Where the build came from, small and faint, with the list's position at the
-// end of the same line so the rows below can start lower.
+// end of the same line.
 #define BUILD_X             16
 #define BUILD_WIDTH         180
-#define BUILD_Y             74
+#define BUILD_Y             72
 #define RANGE_X             200
 #define RANGE_WIDTH         40
 
 // The controls: the button on the left in the heavier face, what it does
-// beside it, three rows at a time; the last one ends at 148, screen y 180.
-#define COMMANDS_Y          94
-#define COMMAND_STEP        18
+// beside it, four rows at a time; the last one ends at 155, screen y 187.
+#define COMMANDS_Y          88
+#define COMMAND_STEP        17
 #define BUTTON_X            20
-#define BUTTON_WIDTH        72
-#define DESCRIPTION_X       96
-#define DESCRIPTION_WIDTH   144
+#define BUTTON_WIDTH        62
+#define DESCRIPTION_X       84
+#define DESCRIPTION_WIDTH   160
 
 // The controls that have no button on screen, in the order a new player meets
 // them. Kept in step with docs/Enhanced.md's table.
@@ -84,26 +85,25 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
 {
     char text[96];
     _upstreamName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 16, "Pico Launcher", Alignment::Center);
-    _upstreamBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by the LNH team", Alignment::Center);
+    _upstreamBy = AddLabel(fontRepository, FontType::Medium7_5, COLUMN_WIDTH, 24, "LNH team", Alignment::Center);
+    _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, "Enhanced", Alignment::Center);
+    _forkBy = AddLabel(fontRepository, FontType::Medium7_5, COLUMN_WIDTH, 24, "rasalopa", Alignment::Center);
+    _editionName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, "PicoTools", Alignment::Center);
+    _editionBy = AddLabel(fontRepository, FontType::Medium7_5, COLUMN_WIDTH, 24, "", Alignment::Center);
+    _editionBy->SetText(u"Onur Eren Savcı");
+
+    // "v1.12.0 · rasalopa/pico-launcher-enhanced @ 2173910": the version, then
+    // where the build came from and which commit, as far as the build knows.
     char version[16];
     FormatLauncherVersion(version, sizeof(version), false);
-    mini_snprintf(text, sizeof(text), "Enhanced %s", version);
-    _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, text, Alignment::Center);
-    _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by rasalopa", Alignment::Center);
-    _editionName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, "PicoTools", Alignment::Center);
-    _editionBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by onurerensavci", Alignment::Center);
-
-    // "rasalopa/pico-launcher-enhanced @ 2173910": where the build came from
-    // and which commit, as far as the build knows. The version is in the
-    // fork's name above.
     if (kLauncherRepo[0] != 0 && kLauncherBuild[0] != 0)
-        mini_snprintf(text, sizeof(text), "%s @ %s", kLauncherRepo, kLauncherBuild);
+        mini_snprintf(text, sizeof(text), "%s  %s @ %s", version, kLauncherRepo, kLauncherBuild);
     else if (kLauncherRepo[0] != 0)
-        mini_snprintf(text, sizeof(text), "%s", kLauncherRepo);
+        mini_snprintf(text, sizeof(text), "%s  %s", version, kLauncherRepo);
     else if (kLauncherBuild[0] != 0)
-        mini_snprintf(text, sizeof(text), "build %s", kLauncherBuild);
+        mini_snprintf(text, sizeof(text), "%s  build %s", version, kLauncherBuild);
     else
-        text[0] = 0;
+        mini_snprintf(text, sizeof(text), "%s", version);
     _buildLabel = AddLabel(fontRepository, FontType::Medium7_5, BUILD_WIDTH, 80, text, Alignment::Start);
 
     for (int i = 0; i < VISIBLE_COMMANDS; i++)
@@ -218,6 +218,7 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
 
         // The sheet slides in from the bottom, and an oam y past the screen wraps.
         int logoY = _position.y + LOGO_Y;
+        int skullY = _position.y + SKULL_Y;
         if (graphicsContext.IsVisible(Rectangle(LOGO_X, logoY, LOGO_ART, LOGO_ART)))
         {
             // The logo is indexed by how dark its greys are, so it is drawn in
@@ -231,12 +232,12 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
                 .Build(oams[0]);
         }
 
-        if (graphicsContext.IsVisible(Rectangle(SKULL_X, logoY, SKULL_ART, SKULL_ART)))
+        if (graphicsContext.IsVisible(Rectangle(SKULL_X, skullY, SKULL_ART, SKULL_ART)))
         {
             u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-                GradientPalette(back, bright), logoY, logoY + SKULL_ART);
+                GradientPalette(back, body), skullY, skullY + SKULL_ART);
             auto oams = graphicsContext.GetOamManager().AllocOams(1);
-            OamBuilder::OamWithSize<SKULL_ART, SKULL_ART>(SKULL_X, logoY, _skullVramOffset >> 7)
+            OamBuilder::OamWithSize<SKULL_ART, SKULL_ART>(SKULL_X, skullY, _skullVramOffset >> 7)
                 .WithPalette16(paletteRow)
                 .WithPriority(graphicsContext.GetPriority())
                 .Build(oams[0]);

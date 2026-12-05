@@ -13,6 +13,7 @@ static const u16 kBlue[4] = { 256, 276, 296, 316 };
 void TopScreenColorFix::SetLevel(u32 level)
 {
     _level = level > 3 ? 3 : level;
+    _generation++;
     for (u32 i = 0; i < 32; i++)
     {
         u32 r = (i * kRed[_level] + 128) >> 8;

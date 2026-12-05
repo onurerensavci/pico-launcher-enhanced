@@ -11,7 +11,7 @@
 #include "themes/IFontRepository.h"
 #include "lnhChipLogo.h"
 #include "rasalopaAvatar.h"
-#include "skullArt.h"
+#include "onurAvatar.h"
 #include "Version.h"
 #include "AboutBottomSheetView.h"
 
@@ -38,11 +38,11 @@
 #define AVATAR_X            (RIGHT_X + (COLUMN_WIDTH - AVATAR_WIDTH) / 2)
 #define AVATAR_Y            (ART_BOTTOM - AVATAR_ART)
 
-// This edition's mark, a 12 px pixel skull doubled, at the bottom of its 32 px
-// sprite and as tall as the avatar, in the chip's colour.
-#define SKULL_ART           32
-#define SKULL_X             (THIRD_X + (COLUMN_WIDTH - SKULL_ART) / 2)
-#define SKULL_Y             (ART_BOTTOM - SKULL_ART)
+// This edition's maker, a pixel portrait like the fork's, 22 by 25 on its own
+// 32 by 64 sprite, its own colours.
+#define EDITION_AVATAR_ART  25
+#define EDITION_AVATAR_X    (THIRD_X + (COLUMN_WIDTH - AVATAR_WIDTH) / 2)
+#define EDITION_AVATAR_Y    (ART_BOTTOM - EDITION_AVATAR_ART)
 
 #define NAME_Y              43
 #define BY_Y                57
@@ -156,7 +156,7 @@ void AboutBottomSheetView::InitVram(const VramContext& vramContext)
         return;
     _logoVramOffset = LoadSprite(*objVramManager, lnhChipLogoTiles, lnhChipLogoTilesLen);
     _avatarVramOffset = LoadSprite(*objVramManager, rasalopaAvatarTiles, rasalopaAvatarTilesLen);
-    _skullVramOffset = LoadSprite(*objVramManager, skullArtTiles, skullArtTilesLen);
+    _editionAvatarVramOffset = LoadSprite(*objVramManager, onurAvatarTiles, onurAvatarTilesLen);
 }
 
 u32 AboutBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
@@ -218,7 +218,6 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
 
         // The sheet slides in from the bottom, and an oam y past the screen wraps.
         int logoY = _position.y + LOGO_Y;
-        int skullY = _position.y + SKULL_Y;
         if (graphicsContext.IsVisible(Rectangle(LOGO_X, logoY, LOGO_ART, LOGO_ART)))
         {
             // The logo is indexed by how dark its greys are, so it is drawn in
@@ -232,17 +231,6 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
                 .Build(oams[0]);
         }
 
-        if (graphicsContext.IsVisible(Rectangle(SKULL_X, skullY, SKULL_ART, SKULL_ART)))
-        {
-            u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-                GradientPalette(back, body), skullY, skullY + SKULL_ART);
-            auto oams = graphicsContext.GetOamManager().AllocOams(1);
-            OamBuilder::OamWithSize<SKULL_ART, SKULL_ART>(SKULL_X, skullY, _skullVramOffset >> 7)
-                .WithPalette16(paletteRow)
-                .WithPriority(graphicsContext.GetPriority())
-                .Build(oams[0]);
-        }
-
         // The avatar keeps its own colours, so its palette is the sprite's.
         int avatarY = _position.y + AVATAR_Y;
         if (graphicsContext.IsVisible(Rectangle(AVATAR_X, avatarY, AVATAR_WIDTH, AVATAR_ART)))
@@ -251,6 +239,18 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
                 DirectPalette(rasalopaAvatarPal), avatarY, avatarY + AVATAR_ART);
             auto oams = graphicsContext.GetOamManager().AllocOams(1);
             OamBuilder::OamWithSize<AVATAR_WIDTH, AVATAR_SPRITE>(AVATAR_X, avatarY, _avatarVramOffset >> 7)
+                .WithPalette16(paletteRow)
+                .WithPriority(graphicsContext.GetPriority())
+                .Build(oams[0]);
+        }
+
+        int editionAvatarY = _position.y + EDITION_AVATAR_Y;
+        if (graphicsContext.IsVisible(Rectangle(EDITION_AVATAR_X, editionAvatarY, AVATAR_WIDTH, EDITION_AVATAR_ART)))
+        {
+            u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
+                DirectPalette(onurAvatarPal), editionAvatarY, editionAvatarY + EDITION_AVATAR_ART);
+            auto oams = graphicsContext.GetOamManager().AllocOams(1);
+            OamBuilder::OamWithSize<AVATAR_WIDTH, AVATAR_SPRITE>(EDITION_AVATAR_X, editionAvatarY, _editionAvatarVramOffset >> 7)
                 .WithPalette16(paletteRow)
                 .WithPriority(graphicsContext.GetPriority())
                 .Build(oams[0]);

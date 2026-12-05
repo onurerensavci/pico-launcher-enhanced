@@ -54,7 +54,7 @@ private:
     SharedPtr<Label2DView> _rangeLabel;
     u32 _logoVramOffset = 0;
     u32 _avatarVramOffset = 0;
-    u32 _skullVramOffset = 0;
+    u32 _editionAvatarVramOffset = 0;
     int _scroll = -1;
 
     AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,

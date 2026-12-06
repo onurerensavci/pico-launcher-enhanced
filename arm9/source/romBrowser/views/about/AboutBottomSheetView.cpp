@@ -38,9 +38,9 @@
 #define AVATAR_X            (RIGHT_X + (COLUMN_WIDTH - AVATAR_WIDTH) / 2)
 #define AVATAR_Y            (ART_BOTTOM - AVATAR_ART)
 
-// This edition's maker, a pixel portrait like the fork's, 22 by 25 on its own
-// 32 by 64 sprite, its own colours.
-#define EDITION_AVATAR_ART  25
+// This edition's maker, a pixel portrait like the fork's with its background
+// cut away, 22 by 26 on its own 32 by 64 sprite, its own colours.
+#define EDITION_AVATAR_ART  26
 #define EDITION_AVATAR_X    (THIRD_X + (COLUMN_WIDTH - AVATAR_WIDTH) / 2)
 #define EDITION_AVATAR_Y    (ART_BOTTOM - EDITION_AVATAR_ART)
 
